@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
+  "packageManager": "pnpm@12.30.1",
   "cliff-notes": {
     "tomls": {
       "default.toml": {
@@ -108,7 +109,7 @@
   "devDependencies": {
     "@types/node": "^26.6.6",
     "@vitest/coverage-v8": "^5.1.0",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.1.0"
