@@ -38,9 +38,26 @@ runs:
       if: runner.os == 'Linux'
       shell: bash
       run: |
-        apt-get update
-        apt-get install -y libnspr4 libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 \
+        # GitHub-hosted runners are not root; containers (e.g. act) already are
+        SUDO=""
+        if [ "$(id -u)" -ne 0 ]; then SUDO="sudo"; fi
+        ${SUDO} apt-get update
+        ${SUDO} apt-get install -y libnspr4 libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 \
         libcups2t64 libdrm2 libgtk-3-0t64 libgbm1 libasound2t64 libxss1 xvfb
+
+    # The API tests run the real git-cliff binary, which GitHub-hosted runners do not provide.
+    # Use the version the Docker image ships with so the tests and the image stay in step.
+    - name: Install git-cliff
+      shell: bash
+      run: |
+        version=$(sed -n 's/^ARG GIT_CLIFF_VERSION=//p' Dockerfile | head -1)
+        if [ -z "${version}" ]; then
+          echo "::error::Could not read ARG GIT_CLIFF_VERSION from the Dockerfile."
+          exit 1
+        fi
+        echo "Installing git-cliff ${version}"
+        npm install --global "git-cliff@${version}"
+        git-cliff --version
 
     - name: Run Tests With Coverage
       shell: bash
@@ -70,9 +87,12 @@ runs:
     - name: VSIX Information
       shell: bash
       run: |
-        TREE=$(pnpm exec vsce ls --tree --no-dependencies)
-        echo "## VSIX Tree" >> "$GITHUB_STEP_SUMMARY"
-        echo "" >> "$GITHUB_STEP_SUMMARY"
-        echo "``` tree" >> "$GITHUB_STEP_SUMMARY"
-        echo "$TREE" >> "$GITHUB_STEP_SUMMARY"
-        echo "```" >> "$GITHUB_STEP_SUMMARY"
+        # vsce is a dependency of the extension, not of the workspace root
+        TREE=$(pnpm --filter cliff-toml-language exec vsce ls --tree --no-dependencies)
+        cat >> "$GITHUB_STEP_SUMMARY" <<EOF
+        ## VSIX Tree
+
+        \`\`\` tree
+        ${TREE}
+        \`\`\`
+        EOF

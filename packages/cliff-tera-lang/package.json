@@ -30,7 +30,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "echo 'no lint configured for tera-lang'",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "vitest run --coverage --reporter=default --reporter=junit --outputFile.junit=../../reports/tera-lang-junit.xml",
     "test:junit": "vitest run --reporter=junit --outputFile=../../reports/tera-lang-junit.xml",
     "clean": "rimraf dist coverage"
   },

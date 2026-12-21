@@ -91,7 +91,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "echo 'no lint configured for api'",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "vitest run --coverage --reporter=default --reporter=junit --outputFile.junit=../../reports/api-junit.xml",
     "test:junit": "vitest run --reporter=junit --outputFile=../../reports/api-junit.xml",
     "clean": "rimraf dist coverage"
   },

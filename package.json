@@ -16,7 +16,7 @@
     "typecheck": "pnpm build:shared && pnpm -r run typecheck",
     "check:vscode-version": "pnpm --filter=cliff-toml-language run check:vscode-version",
     "test": "pnpm build:shared && pnpm -r --filter=!@cliff-notes/e2e run test",
-    "test:coverage": "pnpm build:shared && pnpm -r --filter=!@cliff-notes/e2e run test:coverage",
+    "test:coverage": "pnpm build:shared && pnpm -r --filter=!@cliff-notes/e2e run test:coverage && node scripts/merge-test-reports.mjs",
     "test:junit": "pnpm build:shared && pnpm -r --filter=!@cliff-notes/e2e run test:junit",
     "test:e2e": "pnpm --filter @cliff-notes/e2e run test",
     "clean": "pnpm -r run clean && rimraf coverage reports",
