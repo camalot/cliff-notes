@@ -28,6 +28,10 @@ while [[ "$1" == --* ]]; do
       PREP_VERSION="$2"
       shift 2
       ;;
+    --version=*)
+      PREP_VERSION="${1#--version=}"
+      shift
+      ;;
     --image-org)
       IMAGE_ORG="$2"
       shift 2

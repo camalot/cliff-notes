@@ -1,0 +1,131 @@
+---
+name: CI
+# Runs on every pull request update and on every push to main (i.e. after a merge).
+# The final "Ready to merge" job aggregates every other job: make it the one required status
+# check in the branch protection rules for main.
+on:  # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - main
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  # a newer push to a PR supersedes the older run; never cancel a run on main
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  version:
+    name: Next version
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      statuses: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Determine next version
+        uses: camalot/actions/version/get@v1
+        with:
+          default_version: v1.0.0
+          fail_on_default: true
+          enable_pr_comment: true
+          token: ${{ github.token }}
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    environment: production
+    needs:
+      - version
+    permissions:
+      contents: read
+      statuses: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+
+      - uses: ./.github/actions/lint
+        with:
+          github-token: ${{ github.token }}
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    environment: production
+    needs:
+      - version
+    permissions:
+      contents: read
+      statuses: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+
+      - uses: ./.github/actions/test
+        with:
+          github-token: ${{ github.token }}
+          # coverage is only uploaded from main; PRs (including forks) run without the token
+          codecov-token: ${{ github.event_name == 'push' && secrets.CODECOV_TOKEN || '' }}
+
+  docker-build:
+    name: Docker build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Builds the image exactly as the release does, but never logs in or pushes.
+      - name: Build Docker image
+        uses: ./.github/actions/docker/publish
+        with:
+          github-token: ${{ github.token }}
+          publish: 'false'
+          prerelease: 'true'
+          prerelease-tag: ci
+          dockerfile: './Dockerfile'
+          context: '.'
+
+  ready:
+    name: Ready to merge
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    needs:
+      - version
+      - lint
+      - test
+      - docker-build
+    permissions: {}
+    steps:
+      - name: Verify every job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: ${RESULTS}"
+          for result in ${RESULTS}; do
+            if [ "${result}" != "success" ]; then
+              echo "::error::At least one required job did not succeed (${result})."
+              exit 1
+            fi
+          done
+          echo "All jobs succeeded."

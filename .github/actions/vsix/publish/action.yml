@@ -103,7 +103,8 @@ runs:
 
     - name: Publish to Open VSX Registry
       # only publish if everything before (incl. Create Release) succeeded
-      if: ${{ success() && env.OPEN_VSX_TOKEN != '' && env.VSIX_PUBLISH == 'true' }}
+      # use the `inputs` context: a step's own `env:` is not visible to its `if`
+      if: ${{ success() && inputs.openvsx-token != '' && env.VSIX_PUBLISH == 'true' }}
       uses: HaaLeo/publish-vscode-extension@v2
       with:
         pat: ${{ env.OPEN_VSX_TOKEN }}
@@ -117,7 +118,7 @@ runs:
 
     - name: Publish to Visual Studio Marketplace
       # only publish if everything before (incl. Create Release) succeeded
-      if: ${{ success() && env.VS_MARKETPLACE_TOKEN != '' && env.VSIX_PUBLISH == 'true' }}
+      if: ${{ success() && inputs.vs-marketplace-token != '' && env.VSIX_PUBLISH == 'true' }}
       uses: HaaLeo/publish-vscode-extension@v2
       with:
         pat: ${{ env.VS_MARKETPLACE_TOKEN }}

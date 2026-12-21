@@ -190,7 +190,7 @@ The [cliff.toml](cliff.toml) at the repo root is what generates the changelog �
    - **What** changed and **why**.
    - Screenshots / GIFs for any UI change.
    - Notes on schema changes in `packages/shared` (these ripple to both api and web).
-6. CI runs the [PR Review workflow](.github/workflows/pr-review.yml) — Super-Linter, build, and tests. Keep your branch green.
+6. CI runs the [CI workflow](.github/workflows/ci.yml) — Super-Linter, build, tests and a Docker build. Keep your branch green; the "Ready to merge" check summarises the result.
 7. Address review feedback with additional commits (don't force-push during review unless asked); a maintainer will squash or merge as appropriate.
 
 ## Reporting Issues

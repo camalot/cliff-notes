@@ -13,13 +13,13 @@ WORKDIR /app
 
 RUN npm install -g corepack@latest --force \
   && corepack enable && corepack prepare pnpm@latest --activate
-COPY package.json pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY apps/api/package.json ./apps/api/
 COPY apps/web/package.json ./apps/web/
 COPY packages/cliff-tera-lang/package.json ./packages/cliff-tera-lang/
 COPY packages/shared/package.json ./packages/shared/
 COPY tests/e2e/package.json ./tests/e2e/
-RUN pnpm install --frozen-lockfile=false --ignore-scripts
+RUN pnpm install --frozen-lockfile=true --ignore-scripts
 
 
 FROM deps AS build
@@ -38,13 +38,13 @@ RUN pnpm --filter @cliff-notes/shared run build && \
     pnpm --filter @cliff-notes/api run build && \
     pnpm --filter @cliff-notes/web run build
 
-# Checkout the git-cliff repo to get access to the example configs and test them with real commits
+# Checkout the git-cliff repo to get access to the example configs and test them with real commits.
+# The clone provides examples/, config/cliff.toml and cliff.toml at the same version as the installed
+# binary, so the build does not depend on the git submodule being checked out in the build context.
+# The symlinks in .cliff/tomls point into this clone and are resolved below.
 RUN git clone --depth 1 --branch v${GIT_CLIFF_VERSION} https://github.com/orhun/git-cliff.git submodules/git-cliff
 
 COPY cliff.toml ./cliff.toml
-COPY submodules/git-cliff/examples ./submodules/git-cliff/examples
-COPY submodules/git-cliff/config/cliff.toml ./submodules/git-cliff/config/cliff.toml
-COPY submodules/git-cliff/cliff.toml ./submodules/git-cliff/cliff.toml
 COPY .cliff/tomls ./.cliff/tomls
 RUN cp -rL .cliff/tomls /tmp/cliff-tomls-resolved \
  && rm -rf .cliff/tomls \
@@ -83,12 +83,12 @@ RUN ARCH=$(uname -m) && \
 # Install only production deps in the runtime image
 RUN npm install -g corepack@latest --force \
   && corepack enable && corepack prepare pnpm@latest --activate
-COPY package.json pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY apps/api/package.json ./apps/api/
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/cliff-tera-lang/package.json ./packages/cliff-tera-lang/
 # Workspace install with only the api filter (and its transitive shared dep)
-RUN pnpm install --prod --filter @cliff-notes/api... --ignore-scripts
+RUN pnpm install --prod --filter @cliff-notes/api... --ignore-scripts --frozen-lockfile
 
 # Copy built artifacts
 COPY --from=build /app/packages/shared/dist ./packages/shared/dist

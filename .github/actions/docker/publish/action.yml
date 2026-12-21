@@ -41,6 +41,12 @@ inputs:
       The version of the image being built.
     required: false
     default: ''
+  labels:
+    description: >
+      Additional image labels, one `key=value` per line (e.g. `org.opencontainers.image.source=...`).
+      Added to any labels provided through `LABELS_*` environment variables.
+    required: false
+    default: ''
   attest:
     description: >
       Whether to generate a build provenance attestation for the pushed image and push it to the registry.
@@ -77,20 +83,25 @@ runs:
         } >> "$GITHUB_ENV"
 
         # loop over environment variables that match: BUILD_ARGS_* and store in output variable for use in later steps
+        # the prefix is stripped: BUILD_ARGS_NODE_VERSION=26 becomes the build arg NODE_VERSION=26
         {
           echo "build-args<<EOF"
           for var in ${!BUILD_ARGS_*}; do
-            echo "$var=${!var}"
+            echo "${var#BUILD_ARGS_}=${!var}"
           done
           echo "EOF"
         } >> "$GITHUB_OUTPUT"
 
         # loop over environment variables that match: LABELS_* and store in output variable for use in later steps
+        # the prefix is stripped, then any labels from the `labels` input are appended
         {
           echo "labels<<EOF"
           for var in ${!LABELS_*}; do
-            echo "$var=${!var}"
+            echo "${var#LABELS_}=${!var}"
           done
+          if [ -n "${EXTRA_LABELS}" ]; then
+            echo "${EXTRA_LABELS}"
+          fi
           echo "EOF"
         } >> "$GITHUB_OUTPUT"
 
@@ -98,6 +109,7 @@ runs:
       env:
         IMAGE_ORG: ${{ github.repository_owner }}
         IMAGE_NAME: ${{ github.event.repository.name }}
+        EXTRA_LABELS: ${{ inputs.labels }}
 
     - name: Collect Registries
       id: collect-registries
@@ -118,7 +130,6 @@ runs:
       uses: docker/setup-qemu-action@v3
 
     - name: Set up Docker Buildx
-      if: ${{ inputs.publish == 'true' }}
       id: buildx
       uses: docker/setup-buildx-action@v3
 
@@ -132,6 +143,8 @@ runs:
         registry_count=0
         REGISTRIES=()
         for var in ${!DBPA_REGISTRY_*}; do
+          # the _USERNAME / _PASSWORD variables are credentials, not registries
+          [[ "$var" == *_USERNAME || "$var" == *_PASSWORD ]] && continue
           registry="${!var}"
           REGISTRIES+=("$registry")
           identifier="${var#DBPA_REGISTRY_}"
@@ -194,8 +207,8 @@ runs:
         VERSION: ${{ inputs.version }}
         GH_ACTOR: ${{ github.repository_owner }}
 
+    # Always builds. The image is only pushed (with provenance and an SBOM) when `publish` is 'true'.
     - name: Build and Push Docker Image
-      if: ${{ inputs.publish == 'true' }}
       uses: docker/build-push-action@v7
       id: docker-build-push
       with:
@@ -205,8 +218,8 @@ runs:
         build-args: ${{ steps.prepare.outputs.build-args }}
         labels: ${{ steps.prepare.outputs.labels }}
         push: ${{ env.PUBLISH }}
-        provenance: mode=max
-        sbom: true
+        provenance: ${{ inputs.publish == 'true' && 'mode=max' || 'false' }}
+        sbom: ${{ inputs.publish == 'true' }}
       env:
         PUBLISH: ${{ inputs.publish == 'true' }}
         DOCKERFILE: ${{ inputs.dockerfile }}
@@ -228,14 +241,19 @@ runs:
         echo "::group::Docker Logout"
         # loop over environment variables that match: DBPA_REGISTRY_* and log out of each registry
         for var in ${!DBPA_REGISTRY_*}; do
+          [[ "$var" == *_USERNAME || "$var" == *_PASSWORD ]] && continue
           registry="${!var}"
           echo "Logging out of $registry"
           docker logout "$registry"
         done
         echo "::endgroup::"
 
+    # The tags comment only makes sense when tags were actually pushed. It is informational, so a
+    # failure here must not fail a run whose image has already been published.
     - name: Find PR for this branch
       id: find_pr
+      if: ${{ inputs.publish == 'true' }}
+      continue-on-error: true
       env:
         GH_TOKEN: ${{ inputs.github-token }}
       shell: bash
@@ -273,10 +291,14 @@ runs:
       id: output_metadata
       shell: bash
       run: |
+        # metadata is multi-line JSON, so it needs a heredoc-style delimiter in GITHUB_OUTPUT
+        delimiter="METADATA_$(openssl rand -hex 8)"
         {
           echo "image-id=${META_IMAGE_ID}"
           echo "digest=${META_DIGEST}"
-          echo "metadata=${META_METADATA}"
+          echo "metadata<<${delimiter}"
+          echo "${META_METADATA}"
+          echo "${delimiter}"
         } >> "$GITHUB_OUTPUT"
       env:
         META_IMAGE_ID: ${{ steps.docker-build-push.outputs.image-id }}
