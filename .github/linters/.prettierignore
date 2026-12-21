@@ -1,0 +1,6 @@
+dist/
+jest.config.js
+.github/linters/
+node_modules/
+
+submodules/

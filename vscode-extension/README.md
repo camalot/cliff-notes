@@ -12,6 +12,7 @@ This extension provides syntax highlighting, snippets, completions, hover, and s
 ![Cliff.toml Syntax Highlighting](https://raw.githubusercontent.com/camalot/cliff-notes/refs/heads/main/assets/images/extension/syntax-function.png)
 
 ## Features
+
 - Syntax highlighting for `cliff.toml` files.
 - Snippets for common `cliff.toml` configurations.
 - Completions for `cliff.toml` keys and values.

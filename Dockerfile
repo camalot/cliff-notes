@@ -47,8 +47,8 @@ RUN git clone --depth 1 --branch v${GIT_CLIFF_VERSION} https://github.com/orhun/
 COPY cliff.toml ./cliff.toml
 COPY .cliff/tomls ./.cliff/tomls
 RUN cp -rL .cliff/tomls /tmp/cliff-tomls-resolved \
- && rm -rf .cliff/tomls \
- && mv /tmp/cliff-tomls-resolved .cliff/tomls
+  && rm -rf .cliff/tomls \
+  && mv /tmp/cliff-tomls-resolved .cliff/tomls
 
 
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
@@ -64,8 +64,8 @@ WORKDIR /app
 
 # git for cloning, ca-certs for TLS, tini for proper signal handling
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git ca-certificates tini curl \
- && rm -rf /var/lib/apt/lists/*
+  && apt-get install -y --no-install-recommends git ca-certificates tini curl \
+  && rm -rf /var/lib/apt/lists/*
 
 # Install the git-cliff binary (musl static build runs on glibc systems too)
 RUN ARCH=$(uname -m) && \

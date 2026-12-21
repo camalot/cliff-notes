@@ -4,18 +4,9 @@
     "name": "comment.line.number-sign.cliff-toml"
   },
   "brackets": [
-    [
-      "[",
-      "]"
-    ],
-    [
-      "{",
-      "}"
-    ],
-    [
-      "(",
-      ")"
-    ]
+    ["[", "]"],
+    ["{", "}"],
+    ["(", ")"]
   ],
   "autoClosingPairs": [
     {
@@ -49,16 +40,12 @@
     {
       "open": "\"",
       "close": "\"",
-      "notIn": [
-        "string"
-      ]
+      "notIn": ["string"]
     },
     {
       "open": "'",
       "close": "'",
-      "notIn": [
-        "string"
-      ]
+      "notIn": ["string"]
     }
   ],
   "surroundingPairs": [

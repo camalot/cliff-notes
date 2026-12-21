@@ -16,25 +16,25 @@ The included [devcontainer](.devcontainer/devcontainer.json) ships Node, pnpm, `
 
 1. Fork the repository on GitHub, then clone your fork:
 
-   ```bash
-   git clone https://github.com/<your-username>/cliff-notes.git
-   cd cliff-notes
-   ```
+    ```bash
+    git clone https://github.com/<your-username>/cliff-notes.git
+    cd cliff-notes
+    ```
 
 2. Install dependencies (this also builds the shared package via `postinstall`):
 
-   ```bash
-   pnpm install
-   ```
+    ```bash
+    pnpm install
+    ```
 
 3. Start the dev servers:
 
-   ```bash
-   pnpm dev
-   ```
+    ```bash
+    pnpm dev
+    ```
 
-   - Web: <http://localhost:5173>
-   - API: <http://localhost:3001>
+    - Web: <http://localhost:5173>
+    - API: <http://localhost:3001>
 
 ## Project Layout
 
@@ -172,18 +172,18 @@ The [cliff.toml](cliff.toml) at the repo root is what generates the changelog â€
 
 1. Create a feature branch off `main`:
 
-   ```bash
-   git checkout -b feat/your-change
-   ```
+    ```bash
+    git checkout -b feat/your-change
+    ```
 
 2. Make focused commits using Conventional Commits.
 3. Before pushing, run the local gate:
 
-   ```bash
-   pnpm lint
-   pnpm typecheck
-   pnpm test
-   ```
+    ```bash
+    pnpm lint
+    pnpm typecheck
+    pnpm test
+    ```
 
 4. Push your branch and open a pull request against `main`.
 5. In the PR description, include:

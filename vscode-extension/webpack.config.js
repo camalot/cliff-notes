@@ -1,8 +1,8 @@
 // @ts-check
-'use strict';
+'use strict'
 
-const path = require('path');
-const fs = require('fs');
+const path = require('path')
+const fs = require('fs')
 
 class CopyAssetsPlugin {
   /**
@@ -10,12 +10,17 @@ class CopyAssetsPlugin {
    */
   apply(compiler) {
     compiler.hooks.afterEmit.tap('CopyAssetsPlugin', () => {
-      const srcBase = path.resolve(__dirname, 'node_modules/@cliff-notes/tera-lang');
-      const dstBase = path.resolve(__dirname, 'dist');
+      const srcBase = path.resolve(
+        __dirname,
+        'node_modules/@cliff-notes/tera-lang'
+      )
+      const dstBase = path.resolve(__dirname, 'dist')
       for (const dir of ['grammars', 'snippets']) {
-        fs.cpSync(path.join(srcBase, dir), path.join(dstBase, dir), { recursive: true });
+        fs.cpSync(path.join(srcBase, dir), path.join(dstBase, dir), {
+          recursive: true
+        })
       }
-    });
+    })
   }
 }
 
@@ -28,29 +33,29 @@ module.exports = {
     path: path.resolve(__dirname, 'dist'),
     filename: 'extension.js',
     libraryTarget: 'commonjs2',
-    devtoolModuleFilenameTemplate: '../[resource-path]',
+    devtoolModuleFilenameTemplate: '../[resource-path]'
   },
   externals: {
-    vscode: 'commonjs vscode',
+    vscode: 'commonjs vscode'
   },
   resolve: {
     extensions: ['.ts', '.js'],
-    conditionNames: ['import', 'require', 'node', 'default'],
+    conditionNames: ['import', 'require', 'node', 'default']
   },
   module: {
     rules: [
       {
         test: /\.ts$/,
         exclude: /node_modules/,
-        use: 'ts-loader',
-      },
-    ],
+        use: 'ts-loader'
+      }
+    ]
   },
   experiments: {
     // needed to parse `import ... with { type: "json" }` in @cliff-notes/tera-lang dist
-    importAttributes: true,
+    importAttributes: true
   },
   devtool: 'nosources-source-map',
   infrastructureLogging: { level: 'log' },
-  plugins: [new CopyAssetsPlugin()],
-};
+  plugins: [new CopyAssetsPlugin()]
+}

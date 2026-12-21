@@ -137,7 +137,7 @@ body,
 }
 
 /* Indeterminate progress bar — sweeps a translucent chip back and forth
-   across the track to indicate ;working' when actual progress is unknown. */
+    across the track to indicate ;working' when actual progress is unknown. */
 @keyframes progress-sweep {
   0%   { left: -40%; right: 100%; }
   60%  { left: 100%; right: -40%; }
