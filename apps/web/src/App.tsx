@@ -6,7 +6,7 @@ import { RightPanel } from "./components/RightPanel";
 import { ToastContainer } from "./components/ToastContainer";
 import { IntegrityErrorModal } from "./components/IntegrityErrorModal";
 import { UntrustedBanner } from "./components/UntrustedBanner";
-import { decodeAndVerify } from "./lib/storage";
+import { decodeAndVerify, decodeFromUrlHash } from "./lib/storage";
 import { IntegrityError } from "./lib/integrity";
 import { downloadPlayground } from "./lib/playground-file";
 import type { PersistedState } from "./lib/storage";
@@ -67,7 +67,6 @@ export default function App() {
         // Best-effort recovery from the LZ payload even when hash is bad.
         let recoveredState: PersistedState | undefined;
         try {
-          const { decodeFromUrlHash } = await import("./lib/storage");
           const decoded = decodeFromUrlHash(hash);
           recoveredState = decoded?.state;
         } catch {

@@ -1,10 +1,11 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 import { Icon } from "./Icon";
+import type { IconName } from "./icon-registry";
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Icon name: "bs:name" or bare "name" for Bootstrap, "octicon:name" for Octicons, or "/path" for URLs. */
-  icon: string;
+  /** Icon name; see IconProps.name. Must be registered in icon-registry.ts. */
+  icon: IconName;
   /** Accessible label; also used as the tooltip. */
   label: string;
 }

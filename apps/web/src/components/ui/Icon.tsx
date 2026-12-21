@@ -1,14 +1,14 @@
-import { forwardRef, type HTMLAttributes, type ComponentType } from "react";
-import * as BsIcons from "react-icons/bs";
-import * as GoIcons from "react-icons/go";
-import * as VscIcons from "react-icons/vsc";
-import * as BoxIcons from "react-icons/bi";
-import * as Octicons from "@primer/octicons-react";
+import { forwardRef, type HTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
+import { biIcons, bsIcons, octIcons, vscIcons, type IconComponent, type IconName } from "./icon-registry";
 
 export interface IconProps extends HTMLAttributes<HTMLElement> {
-  /** Icon name. Supports: "bs:name" or bare "name" for Bootstrap, "go:name" or "octicons:name" for GitHub Octicons, or "/path" or "https://..." for URLs. */
-  name: string;
+  /**
+   * Icon name. Bare "name" or "bs:name" for Bootstrap, "bi:name" for Boxicons, "vsc:name" for VS Code
+   * codicons, "go:name" or "octicons:name" for GitHub Octicons, or "/path" or "https://..." for URLs.
+   * Icons must be registered in ./icon-registry.ts.
+   */
+  name: IconName;
   /** Size in pixels. Used for icons (default 16) and image URLs (sets width/height). */
   size?: number;
 }
@@ -17,50 +17,19 @@ const isUrl = (str: string): boolean => {
   return str.startsWith("/") || /^https?:\/\//.test(str);
 };
 
-const getOcticonComponent = (
-  name: string
-): ComponentType<{ size: number; className?: string }> | null => {
-  const key =
-    name
-      .split("-")
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join("") + "Icon";
+type IconType = "bootstrap" | "boxicons" | "octicons" | "vscode" | "url";
 
-  return (
-    (Octicons[key as keyof typeof Octicons] as ComponentType<{
-      size: number;
-      className?: string;
-    }>) || null
-  );
+const libraries: Record<Exclude<IconType, "url">, { icons: Record<string, IconComponent>; label: string }> = {
+  bootstrap: { icons: bsIcons, label: "Bootstrap icon" },
+  boxicons: { icons: biIcons, label: "Boxicons icon" },
+  octicons: { icons: octIcons, label: "Octicon" },
+  vscode: { icons: vscIcons, label: "VSCode icon" },
 };
-
-const toReactIconComponentName = (
-  name: string,
-  componentPrefix: string
-): string => {
-  return (
-    componentPrefix +
-    name
-      .split("-")
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join("")
-  );
-};
-
-const iconLibraries = {
-  bi: BoxIcons,
-  bs: BsIcons,
-  go: GoIcons,
-  vsc: VscIcons,
-};
-
-type IconType = keyof typeof iconLibraries | "bootstrap" | "boxicons" | "octicons" | "vscode" | "url";
 
 export const Icon = forwardRef<HTMLElement, IconProps>(
   ({ name, size = 16, className, ...props }, ref) => {
     let iconType: IconType = "bootstrap";
-    let iconName = name;
-    let libraryPrefix = "bs";
+    let iconName: string = name;
 
     const protocol = name.split(":")[0] || "";
     const iconNamePart = name.split(":")[1];
@@ -69,13 +38,11 @@ export const Icon = forwardRef<HTMLElement, IconProps>(
       case "bi":
         iconType = "boxicons";
         iconName = iconNamePart || name;
-        libraryPrefix = "bi";
         break;
       case "bs":
       case "bootstrap":
         iconType = "bootstrap";
         iconName = iconNamePart || name;
-        libraryPrefix = "bs";
         break;
       case "go":
       case "octicons":
@@ -94,114 +61,39 @@ export const Icon = forwardRef<HTMLElement, IconProps>(
         }
     }
 
-    let componentName: string;
-    let IconComponent: ComponentType<{ size: number; className?: string }> | null = null;
-
-    switch (iconType) {
-      case "octicons":
-        // Try @primer/octicons-react first
-        const OcticonComponent = getOcticonComponent(iconName);
-        if (OcticonComponent) {
-          return (
-            <OcticonComponent
-              size={size}
-              className={cn(className)}
-              aria-hidden="true"
-              {...(props as any)}
-            />
-          );
-        }
-
-        // Fallback to react-icons go icons
-        componentName = toReactIconComponentName(iconName, "Go");
-        IconComponent = GoIcons[componentName as keyof typeof GoIcons];
-
-        if (IconComponent) {
-          return (
-            <IconComponent
-              size={size}
-              className={cn(className)}
-              aria-hidden="true"
-              {...(props as any)}
-              ref={ref as any}
-            />
-          );
-        }
-
-        console.warn(`Octicon not found: ${iconName}`);
-        return null;
-      case "bootstrap":
-        componentName = toReactIconComponentName(iconName, "Bs");
-        IconComponent = BsIcons[componentName as keyof typeof BsIcons];
-
-        if (IconComponent) {
-          return (
-            <IconComponent
-              size={size}
-              className={cn(className)}
-              aria-hidden="true"
-              {...(props as any)}
-              ref={ref as any}
-            />
-          );
-        }
-
-        console.warn(`Bootstrap icon not found: ${componentName}`);
-        return null;
-      case "vscode":
-        componentName = toReactIconComponentName(iconName, "Vsc");
-        IconComponent = VscIcons[componentName as keyof typeof VscIcons];
-
-        if (IconComponent) {
-          return (
-            <IconComponent
-              size={size}
-              className={cn(className)}
-              aria-hidden="true"
-              {...(props as any)}
-              ref={ref as any}
-            />
-          );
-        }
-
-        console.warn(`VSCode icon not found: ${componentName}`);
-        return null;
-      case "boxicons":
-        componentName = toReactIconComponentName(iconName, "Bi");
-        IconComponent = BoxIcons[componentName as keyof typeof BoxIcons];
-
-        if (IconComponent) {
-          return (
-            <IconComponent
-              size={size}
-              className={cn(className)}
-              aria-hidden="true"
-              {...(props as any)}
-              ref={ref as any}
-            />
-          );
-        }
-
-        console.warn(`Boxicons icon not found: ${componentName}`);
-        return null;
-      case "url":
-      default:
-        return (
-          <img
-            ref={ref as any}
-            src={name}
-            alt=""
-            width={size}
-            height={size}
-            aria-hidden="true"
-            className={className}
-            {...props}
-          />
-        );
+    if (iconType === "url") {
+      return (
+        <img
+          ref={ref as any}
+          src={name}
+          alt=""
+          width={size}
+          height={size}
+          aria-hidden="true"
+          className={className}
+          {...props}
+        />
+      );
     }
 
-    return null;
-  }
-);
+    const { icons, label } = libraries[iconType];
+    const IconComponent = icons[iconName];
 
+    if (!IconComponent) {
+      console.warn(`${label} not found: ${iconName}`);
+      return null;
+    }
+
+    return (
+      <IconComponent
+        size={size}
+        className={cn(className)}
+        aria-hidden="true"
+        {...(props as any)}
+        // Octicons are plain function components and never received a ref.
+        {...(iconType === "octicons" ? {} : { ref: ref as any })}
+      />
+    );
+  },
+);
 Icon.displayName = "Icon";

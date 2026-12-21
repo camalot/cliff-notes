@@ -16,6 +16,7 @@ import { CLIFF_TOML_THEME_ID } from "@/lib/monaco-cliff-toml";
 import { toast } from "@/lib/toast";
 import type { UiCommit, UiTag } from "../types";
 import { Icon } from "./ui/Icon";
+import type { IconName } from "./ui/icon-registry";
 import { useAppStore } from "@/store";
 
 type Tab = "config" | "changelog" | "raw" | "context";
@@ -188,7 +189,7 @@ function Tabs({
   hasOutput: boolean;
   isDirty: boolean;
 }) {
-  const item = (id: Tab, label: string, icon: string, disabled = false, dirty = false, extraClass = "") => (
+  const item = (id: Tab, label: string, icon: IconName, disabled = false, dirty = false, extraClass = "") => (
     <button
       key={id}
       type="button"

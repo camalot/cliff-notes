@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./ui/Icon";
+import type { IconName } from "./ui/icon-registry";
 import { useAppStore } from "@/store";
 
 interface AuthProvider {
   id: string;
   label: string;
-  icon: string;
+  icon: IconName;
   authPath: string;
 }
 

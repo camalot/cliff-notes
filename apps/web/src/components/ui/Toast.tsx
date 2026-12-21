@@ -2,10 +2,11 @@ import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { toast, type ToastKind } from "@/lib/toast";
 import { Icon } from "./Icon";
+import type { IconName } from "./icon-registry";
 
 const KIND_STYLES: Record<
   ToastKind,
-  { icon: string; border: string; bar: string; iconColor: string }
+  { icon: IconName; border: string; bar: string; iconColor: string }
 > = {
   info: {
     icon: "info-circle-fill",

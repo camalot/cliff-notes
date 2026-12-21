@@ -1,14 +1,15 @@
 import pkg from "../../package.json";
+import type { IconName } from "@/components/ui/icon-registry";
 
 type PackageWithSite = typeof pkg & {
   site?: {
-    repository?: { url?: string; color?: string; icon?: string; };
-    issues?: { url?: string; color?: string; icon?: string };
-    sponsor?: { url?: string; color?: string; icon?: string };
-    coffee?: { url?: string; color?: string; icon?: string };
-    discord?: { url?: string; color?: string; icon?: string };
-    vscmarket?: { url?: string; color?: string; icon?: string };
-    openvsx?: { url?: string; color?: string; icon?: string };
+    repository?: { url?: string; color?: string; icon?: IconName; };
+    issues?: { url?: string; color?: string; icon?: IconName };
+    sponsor?: { url?: string; color?: string; icon?: IconName };
+    coffee?: { url?: string; color?: string; icon?: IconName };
+    discord?: { url?: string; color?: string; icon?: IconName };
+    vscmarket?: { url?: string; color?: string; icon?: IconName };
+    openvsx?: { url?: string; color?: string; icon?: IconName };
   };
 };
 

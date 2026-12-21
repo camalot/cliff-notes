@@ -1,9 +1,9 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
-import { SplitButton } from "./SplitButton";
+import { SplitButton, type SplitButtonAction } from "./SplitButton";
 
-const ACTIONS = [
-  { key: "local", label: "Save Locally", icon: "vsc:save" },
+const ACTIONS: SplitButtonAction[] = [
+  { key: "local", label: "Save Locally", icon: "bs:download" },
   { key: "gist", label: "Save to GitHub Gist", icon: "vsc:github-inverted" },
 ];
 
