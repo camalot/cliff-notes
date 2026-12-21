@@ -1,0 +1,17 @@
+---
+# Read by Super-Linter (`markdownlint -c`), which expects rules at the top level.
+# Keep in sync with the `config:` block in .markdownlint-cli2.yml (used by editors / cli2).
+MD004: false
+MD007:
+  indent: 2
+  start_indented: false
+MD013:
+  line_length: 400
+MD024: false
+MD026:
+  punctuation: ".,;:!。，；:"
+MD029: false
+MD033: false
+MD034: false
+MD036: false
+MD040: false

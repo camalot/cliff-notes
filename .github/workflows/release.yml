@@ -69,7 +69,7 @@ jobs:
           persist-credentials: false
       - name: Determine next version
         id: get
-        uses: camalot/actions/version/get@v1
+        uses: camalot/actions/version/get@v1.9.1
         with:
           default_version: v1.0.0
           fail_on_default: true
@@ -419,7 +419,7 @@ jobs:
           persist-credentials: true
 
       - name: Download VSIX Artifact
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         id: download-vsix
         with:
           github-token: ${{ github.token }}
@@ -455,7 +455,7 @@ jobs:
 
       - name: Generate Changelog
         if: ${{ !inputs.dry-run }}
-        uses: camalot/actions/version/release@v1
+        uses: camalot/actions/version/release@v1.9.1
         with:
           token: ${{ github.token }}
           tag_major: ${{ needs.version.outputs.tag_major }}

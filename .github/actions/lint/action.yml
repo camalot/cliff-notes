@@ -18,7 +18,7 @@ runs:
       run: mkdir -p reports/super-linter
 
     - name: Lint Codebase
-      uses: camalot/actions/smells/lint@v1
+      uses: camalot/actions/smells/lint@v1.9.1
       with:
         token: ${{ inputs.github-token }}
         super_linter_env_file: .github/linters/super-linter.env

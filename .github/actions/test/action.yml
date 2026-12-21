@@ -13,11 +13,11 @@ inputs:
 runs:
   using: 'composite'
   steps:
-    - uses: pnpm/action-setup@v6
+    - uses: pnpm/action-setup@v6.1.1
       with:
         run_install: false
 
-    - uses: actions/setup-node@v6
+    - uses: actions/setup-node@v7.2.0
       with:
         node-version-file: '.nvmrc'
         cache: pnpm
@@ -61,7 +61,7 @@ runs:
         echo "version=${version}" >> "$GITHUB_OUTPUT"
 
     - name: Install git-cliff
-      uses: camalot/xget-action@v1
+      uses: camalot/xget-action@v1.4.2
       with:
         package: orhun/git-cliff
         tag: v${{ steps.git_cliff.outputs.version }}
@@ -83,14 +83,14 @@ runs:
       run: xvfb-run -a pnpm run test:coverage
 
     - name: Coverage Report
-      uses: camalot/actions/smells/test/coverage@v1
+      uses: camalot/actions/smells/test/coverage@v1.9.1
       with:
         lcov-file: coverage/lcov.info
         junit-file: coverage/junit.xml
 
     - name: Upload coverage reports to Codecov
       if: ${{ !env.ACT && inputs.codecov-token != '' }}
-      uses: codecov/codecov-action@v6
+      uses: codecov/codecov-action@v7.1.1
       with:
         fail_ci_if_error: true # optional (default = false)
         files: coverage/lcov.info

@@ -127,11 +127,11 @@ runs:
 
     - name: Set up QEMU
       if: ${{ inputs.publish == 'true' }}
-      uses: docker/setup-qemu-action@v3
+      uses: docker/setup-qemu-action@v4.4.0
 
     - name: Set up Docker Buildx
       id: buildx
-      uses: docker/setup-buildx-action@v3
+      uses: docker/setup-buildx-action@v4.4.1
 
     - name: Log in to Docker Registries
       if: ${{ inputs.publish == 'true' }}
@@ -209,7 +209,7 @@ runs:
 
     # Always builds. The image is only pushed (with provenance and an SBOM) when `publish` is 'true'.
     - name: Build and Push Docker Image
-      uses: docker/build-push-action@v7
+      uses: docker/build-push-action@v7.4.0
       id: docker-build-push
       with:
         context: ${{ env.CONTEXT }}
@@ -227,7 +227,7 @@ runs:
 
     - name: Attest Build Provenance
       if: ${{ inputs.publish == 'true' && inputs.attest == 'true' }}
-      uses: actions/attest-build-provenance@v4
+      uses: actions/attest-build-provenance@v4.2.2
       with:
         subject-name: ${{ inputs.attest-registry }}/${{ steps.docker-env-prepare.outputs.registry_path }}
         subject-digest: ${{ steps.docker-build-push.outputs.digest }}
@@ -282,7 +282,7 @@ runs:
 
     - name: Find existing Docker tags comment
       if: steps.find_pr.outputs.found == 'true'
-      uses: peter-evans/find-comment@v4
+      uses: peter-evans/find-comment@v4.0.0
       id: find_comment
       with:
         issue-number: ${{ steps.find_pr.outputs.number }}
@@ -309,7 +309,7 @@ runs:
 
     - name: Post or update Docker tags comment
       if: steps.find_pr.outputs.found == 'true'
-      uses: peter-evans/create-or-update-comment@v5
+      uses: peter-evans/create-or-update-comment@v5.0.0
       with:
         comment-id: ${{ steps.find_comment.outputs.comment-id }}
         issue-number: ${{ steps.find_pr.outputs.number }}
