@@ -287,7 +287,7 @@ jobs:
         run: |
           git config user.name "${GIT_USER_NAME}"
           git config user.email "${GIT_USER_EMAIL}"
-          gh auth setup-git --git-protocol https
+          gh auth setup-git
 
       - name: Bump package.json versions
         run: |
