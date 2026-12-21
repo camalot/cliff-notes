@@ -116,57 +116,79 @@ jobs:
           }
           pass() { echo "✅ $1" >> "$GITHUB_STEP_SUMMARY"; }
 
-          [ -z "$ACT" ] && pass "**ACT** Passes Check" || fail "**ACT** is set to $ACT"
+          if [ -z "$ACT" ]; then 
+            pass "**ACT** Passes Check"
+          else
+            fail "**ACT** is set to $ACT"
+          fi
 
-          [ "$REPO_NAME" = "cliff-notes" ] \
-            && pass "**REPO_NAME** Passes Check" \
-            || fail "**REPO_NAME** is not cliff-notes"
+          if [ "$REPO_NAME" = "cliff-notes" ]; then
+            pass "**REPO_NAME** Passes Check"
+          else
+            fail "**REPO_NAME** is not cliff-notes"
+          fi
 
           if [ "$DRY_RUN" = "true" ]; then
             # a dry run publishes nothing, so it may run from any branch and by any actor with access
             echo "ℹ️ **DRY RUN**: ACTOR and BRANCH checks skipped. Nothing will be published." >> "$GITHUB_STEP_SUMMARY"
           else
             # release should only proceed if ACTOR is REPOSITORY Owner
-            [ "$ACTOR" = "$REPO_OWNER" ] \
-              && pass "**ACTOR** Passes Check" \
-              || fail "**ACTOR** is not the repository owner"
+            if [ "$ACTOR" = "$REPO_OWNER" ]; then
+              pass "**ACTOR** Passes Check"
+            else
+              fail "**ACTOR** is not the repository owner"
+            fi
 
             # release should only proceed if BRANCH is main
-            [ "$BRANCH" = "refs/heads/main" ] \
-              && pass "**BRANCH** Passes Check" \
-              || fail "**BRANCH** is not main"
+            if [ "$BRANCH" = "refs/heads/main" ]; then
+              pass "**BRANCH** Passes Check"
+            else
+              fail "**BRANCH** is not main"
+            fi
           fi
 
-          [ "$PACKAGE_OWNER" = "darthminos" ] \
-            && pass "**PACKAGE_OWNER** Passes Check" \
-            || fail "**PACKAGE_OWNER** is not darthminos"
+          if [ "$PACKAGE_OWNER" = "darthminos" ]; then
+            pass "**PACKAGE_OWNER** Passes Check"
+          else
+            fail "**PACKAGE_OWNER** is not darthminos"
+          fi
 
-          [ "$PACKAGE_NAME" = "cliff-toml-language" ] \
-            && pass "**PACKAGE_NAME** Passes Check" \
-            || fail "**PACKAGE_NAME** is not cliff-toml-language"
+          if [ "$PACKAGE_NAME" = "cliff-toml-language" ]; then
+            pass "**PACKAGE_NAME** Passes Check"
+          else
+            fail "**PACKAGE_NAME** is not cliff-toml-language"
+          fi
 
           # verify against the extension package.json
           PACKAGE_NAME_JSON=$(jq -r '.name' vscode-extension/package.json)
           PACKAGE_PUBLISHER_JSON=$(jq -r '.publisher' vscode-extension/package.json)
           PACKAGE_VERSION_JSON=$(jq -r '.version' vscode-extension/package.json)
 
-          [ "$PACKAGE_NAME_JSON" = "$PACKAGE_NAME" ] \
-            && pass "**PACKAGE_NAME** in package.json Passes Check" \
-            || fail "**PACKAGE_NAME** in package.json is not $PACKAGE_NAME"
+          if [ "$PACKAGE_NAME_JSON" = "$PACKAGE_NAME" ]; then
+            pass "**PACKAGE_NAME** in package.json Passes Check"
+          else
+            fail "**PACKAGE_NAME** in package.json is not $PACKAGE_NAME"
+          fi
 
-          [ "$PACKAGE_PUBLISHER_JSON" = "$PACKAGE_OWNER" ] \
-            && pass "**PACKAGE_PUBLISHER** in package.json Passes Check" \
-            || fail "**PACKAGE_PUBLISHER** in package.json is not $PACKAGE_OWNER"
+          if [ "$PACKAGE_PUBLISHER_JSON" = "$PACKAGE_OWNER" ]; then
+            pass "**PACKAGE_PUBLISHER** in package.json Passes Check"
+          else
+            fail "**PACKAGE_PUBLISHER** in package.json is not $PACKAGE_OWNER"
+          fi
 
-          [ "$PACKAGE_VERSION_JSON" = "$EXPECTED_VERSION" ] \
-            && pass "**PACKAGE_VERSION** in package.json Passes Check" \
-            || fail "**PACKAGE_VERSION** in package.json is not \`$EXPECTED_VERSION\`"
+          if [ "$PACKAGE_VERSION_JSON" = "$EXPECTED_VERSION" ]; then
+            pass "**PACKAGE_VERSION** in package.json Passes Check"
+          else
+            fail "**PACKAGE_VERSION** in package.json is not \`$EXPECTED_VERSION\`"
+          fi
 
           if [ -n "$FORCE_NEXT_VERSION" ]; then
             echo "ℹ️ **FORCE_NEXT_VERSION** is set to $FORCE_NEXT_VERSION" >> "$GITHUB_STEP_SUMMARY"
           fi
 
           echo "✅ All Initial Checks Passed" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
         env:
           DRY_RUN: ${{ inputs.dry-run }}
           ACTOR: ${{ github.actor }}

@@ -33,8 +33,9 @@ jobs:
         id: get
         env:
           I_VERSION: ${{ github.event.inputs.version }}
+        shell: bash
         run: |
-          VERSION=${I_VERSION:-0.1.0}
+          VERSION="${I_VERSION:-0.1.0}"
           IFS='.' read -r -a parts <<< "$VERSION"
           MAJOR=${parts[0]}
           MINOR=${parts[1]}
@@ -51,7 +52,7 @@ jobs:
             echo "tag_major_minor_patch=v$MAJOR.$MINOR.$PATCH"
             echo "tag_major_minor=v$MAJOR.$MINOR"
             echo "tag_major=v$MAJOR"
-          } >> $GITHUB_OUTPUT
+          } >> "$GITHUB_OUTPUT"
   package-json:
     runs-on: ubuntu-latest
     permissions:
@@ -59,7 +60,7 @@ jobs:
     needs: version
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
