@@ -1,5 +1,4 @@
 # This workflow is managed by gh actions-lock.
-
 ---
 name: Publish Release
 # dry-run (default: true) runs every step but changes nothing outside the workflow run:

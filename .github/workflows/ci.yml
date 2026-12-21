@@ -1,5 +1,4 @@
 # This workflow is managed by gh actions-lock.
-
 ---
 name: CI
 # Runs on every pull request update and on every push to main (i.e. after a merge).

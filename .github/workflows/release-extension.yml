@@ -1,5 +1,4 @@
 # This workflow is managed by gh actions-lock.
-
 ---
 name: Release Extension
 # Lean workflow: build + release the VSCode extension only.
@@ -118,7 +117,7 @@ jobs:
           }
           pass() { echo "✅ $1" >> "$GITHUB_STEP_SUMMARY"; }
 
-          if [ -z "$ACT" ]; then 
+          if [ -z "$ACT" ]; then
             pass "**ACT** Passes Check"
           else
             fail "**ACT** is set to $ACT"

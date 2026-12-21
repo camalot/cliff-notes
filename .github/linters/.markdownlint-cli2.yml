@@ -19,6 +19,7 @@ config:
     punctuation: ".,;:!。，；:"
   MD029: false
   MD033: false
+  MD034: false
   MD036: false
   MD040: false
   blank_lines: false
