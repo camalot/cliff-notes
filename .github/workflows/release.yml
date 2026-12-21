@@ -88,6 +88,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Check VS Code engine / @types/vscode alignment
+        run: node vscode-extension/scripts/check-vscode-versions.mjs
       - run: |
           {
             echo "## Verify Release Initialization"

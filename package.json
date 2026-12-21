@@ -14,6 +14,7 @@
     "dev": "pnpm build:shared && pnpm -r --parallel --filter=!@cliff-notes/e2e --filter=!cliff-toml-language run dev",
     "lint": "pnpm -r run lint",
     "typecheck": "pnpm build:shared && pnpm -r run typecheck",
+    "check:vscode-version": "pnpm --filter=cliff-toml-language run check:vscode-version",
     "test": "pnpm build:shared && pnpm -r --filter=!@cliff-notes/e2e run test",
     "test:coverage": "pnpm build:shared && pnpm -r --filter=!@cliff-notes/e2e run test:coverage",
     "test:junit": "pnpm build:shared && pnpm -r --filter=!@cliff-notes/e2e run test:junit",

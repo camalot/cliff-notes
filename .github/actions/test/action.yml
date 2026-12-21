@@ -22,6 +22,10 @@ runs:
         node-version-file: ".nvmrc"
         cache: pnpm
 
+    - name: Check VS Code engine / @types/vscode alignment
+      shell: bash
+      run: pnpm run check:vscode-version
+
     - name: Install dependencies
       shell: bash
       run: pnpm install --frozen-lockfile
@@ -49,7 +53,7 @@ runs:
         junit-file: coverage/junit.xml
 
     - name: Upload coverage reports to Codecov
-      if: ${{ !env.ACT }} && ${{ inputs.codecov-token != '' }}
+      if: ${{ !env.ACT && inputs.codecov-token != '' }}
       uses: codecov/codecov-action@v6
       with:
         fail_ci_if_error: true # optional (default = false)

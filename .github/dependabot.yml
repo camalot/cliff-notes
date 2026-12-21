@@ -21,6 +21,10 @@ updates:
       semver-major-days: 14
       semver-minor-days: 7
       semver-patch-days: 3
+    ignore:
+      # @types/vscode must track engines.vscode in vscode-extension/package.json.
+      # Bump both together by hand; scripts/check-vscode-versions.mjs enforces it.
+      - dependency-name: '@types/vscode'
   - package-ecosystem: devcontainers
     directory: '.devcontainer/'
     schedule:
