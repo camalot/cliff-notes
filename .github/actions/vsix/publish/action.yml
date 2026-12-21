@@ -87,6 +87,7 @@ runs:
         VSIX_PUBLISHZ: ${{ inputs.vsix-publish }}
 
     - name: Verify VSIX file exists
+      id: verify_vsix
       shell: bash
       run: |
         VSIX=$(find "${ASSET_PATH}" -name "*.vsix" -type f | head -1)
@@ -97,7 +98,7 @@ runs:
           ls -la "${ASSET_PATH}"
           exit 1
         fi
-        echo "VSIX_FILE=${VSIX}" >> "$GITHUB_ENV"
+        echo "file=${VSIX}" >> "$GITHUB_OUTPUT"
         echo -e "\e[32mVSIX found: $VSIX ($(du -h "$VSIX" | cut -f1))\e[0m"
         echo "::endgroup::"
 
@@ -110,7 +111,7 @@ runs:
         pat: ${{ env.OPEN_VSX_TOKEN }}
         registryUrl: https://open-vsx.org
         skipDuplicate: true
-        extensionFile: ${{ env.VSIX_FILE }}
+        extensionFile: ${{ steps.verify_vsix.outputs.file }}
         dryRun: ${{ inputs.dry-run }}
 
       env:
@@ -124,7 +125,7 @@ runs:
         pat: ${{ env.VS_MARKETPLACE_TOKEN }}
         registryUrl: https://marketplace.visualstudio.com
         skipDuplicate: true
-        extensionFile: ${{ env.VSIX_FILE }}
+        extensionFile: ${{ steps.verify_vsix.outputs.file }}
         dryRun: ${{ inputs.dry-run }}
       env:
         VS_MARKETPLACE_TOKEN: ${{ inputs.vs-marketplace-token }}

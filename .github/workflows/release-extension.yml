@@ -213,7 +213,7 @@ jobs:
         with:
           persist-credentials: true
           fetch-depth: 0
-      - uses: ./.github/actions/lint
+      - uses: $/.github/actions/lint
         with:
           github-token: ${{ github.token }}
 
@@ -232,7 +232,7 @@ jobs:
         with:
           persist-credentials: true
           fetch-depth: 0
-      - uses: ./.github/actions/test
+      - uses: $/.github/actions/test
         with:
           github-token: ${{ github.token }}
           codecov-token: ${{ secrets.CODECOV_TOKEN }}
@@ -258,7 +258,7 @@ jobs:
 
       - name: 'Package VSIX'
         id: package-vsix
-        uses: ./.github/actions/vsix/package
+        uses: $/.github/actions/vsix/package
         with:
           github-token: ${{ github.token }}
           version: ${{ needs.version.outputs.ver_major_minor_patch }}
@@ -410,7 +410,7 @@ jobs:
           persist-credentials: false
 
       - name: 'Publish VSIX'
-        uses: ./.github/actions/vsix/publish
+        uses: $/.github/actions/vsix/publish
         with:
           token: ${{ github.token }}
           artifact-name: ${{ needs.vsix-package.outputs.artifact-name }}

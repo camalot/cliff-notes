@@ -24,7 +24,7 @@ runs:
       if: ${{ inputs.deploy == 'true' }}
       run: |
         echo "::group::Trigger Render Deploy"
-        if [[ -z "${{ inputs.hook-id }}" || -z "${{ inputs.hook-key }}" ]]; then
+        if [[ -z "${RENDER_DEPLOY_HOOK_ID}" || -z "${RENDER_DEPLOY_HOOK_KEY}" ]]; then
           echo "Render deploy hook ID and key must be provided."
           exit 1
         fi

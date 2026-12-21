@@ -259,7 +259,7 @@ jobs:
           persist-credentials: true
           fetch-depth: 0
 
-      - uses: ./.github/actions/lint
+      - uses: $/.github/actions/lint
         with:
           github-token: ${{ github.token }}
 
@@ -279,7 +279,7 @@ jobs:
           persist-credentials: true
           fetch-depth: 0
 
-      - uses: ./.github/actions/test
+      - uses: $/.github/actions/test
         with:
           github-token: ${{ github.token }}
           codecov-token: ${{ secrets.CODECOV_TOKEN }}
@@ -307,7 +307,7 @@ jobs:
           persist-credentials: false
 
       - name: 'Package VSIX'
-        uses: ./.github/actions/vsix/package
+        uses: $/.github/actions/vsix/package
         id: package-vsix
         with:
           github-token: ${{ github.token }}
@@ -488,7 +488,7 @@ jobs:
           persist-credentials: false
 
       - name: 'Publish VSIX'
-        uses: ./.github/actions/vsix/publish
+        uses: $/.github/actions/vsix/publish
         with:
           token: ${{ github.token }}
           artifact-name: ${{ needs.vsix-package.outputs.artifact-name }}
@@ -543,7 +543,7 @@ jobs:
 
       - name: Docker Processing
         id: docker-processing
-        uses: ./.github/actions/docker/publish
+        uses: $/.github/actions/docker/publish
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           prerelease: ${{ env.PRERELEASE }}
@@ -598,7 +598,7 @@ jobs:
           persist-credentials: false
 
       - name: 'Trigger Render Deploy'
-        uses: ./.github/actions/render/deploy
+        uses: $/.github/actions/render/deploy
         with:
           hook-id: ${{ secrets.RENDER_DEPLOY_HOOK_ID }}
           hook-key: ${{ secrets.RENDER_DEPLOY_HOOK_KEY }}

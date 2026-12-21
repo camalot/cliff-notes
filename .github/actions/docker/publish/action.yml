@@ -275,8 +275,10 @@ runs:
       shell: bash
       run: |
         echo "::group::Docker Tags Comment"
-        cat "${{ steps.docker-env-prepare.outputs.comment_file }}" >> "$GITHUB_STEP_SUMMARY"
+        cat "${COMMENT_FILE}" >> "$GITHUB_STEP_SUMMARY"
         echo "::endgroup::"
+      env:
+        COMMENT_FILE: ${{ steps.docker-env-prepare.outputs.comment_file }}
 
     - name: Find existing Docker tags comment
       if: steps.find_pr.outputs.found == 'true'

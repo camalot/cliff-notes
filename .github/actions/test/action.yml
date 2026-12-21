@@ -47,16 +47,35 @@ runs:
 
     # The API tests run the real git-cliff binary, which GitHub-hosted runners do not provide.
     # Use the version the Docker image ships with so the tests and the image stay in step.
-    - name: Install git-cliff
+    - name: Determine git-cliff version
       shell: bash
+      id: git_cliff
       run: |
+        set -eou pipefail
         version=$(sed -n 's/^ARG GIT_CLIFF_VERSION=//p' Dockerfile | head -1)
         if [ -z "${version}" ]; then
           echo "::error::Could not read ARG GIT_CLIFF_VERSION from the Dockerfile."
           exit 1
         fi
-        echo "Installing git-cliff ${version}"
-        npm install --global "git-cliff@${version}"
+        echo "Git-cliff version: ${version}"
+        echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+    - name: Install git-cliff
+      uses: camalot/xget-action@v1
+      with:
+        package: orhun/git-cliff
+        tag: v${{ steps.git_cliff.outputs.version }}
+        ignore: |
+          .sig
+          .sha512
+          .deb
+          .rpm
+          -musl.
+
+    - name: Verify git-cliff installation
+      shell: bash
+      run: |
+        set -eou pipefail
         git-cliff --version
 
     - name: Run Tests With Coverage
