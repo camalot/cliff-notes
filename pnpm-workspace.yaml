@@ -7,3 +7,5 @@ allowBuilds:
   '@vscode/vsce-sign': true
   esbuild: true
   keytar: true
+minimumReleaseAgeExclude:
+  - rimraf@6.1.6

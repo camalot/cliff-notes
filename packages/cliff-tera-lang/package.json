@@ -35,9 +35,9 @@
     "clean": "rimraf dist coverage"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^5.1.0",
-    "rimraf": "^6.1.5",
-    "typescript": "^6.0.3",
-    "vitest": "^5.1.0"
+    "@vitest/coverage-v8": "^5.1.2",
+    "rimraf": "^6.1.6",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }

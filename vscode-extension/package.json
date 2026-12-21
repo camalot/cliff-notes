@@ -86,7 +86,7 @@
     "compile": "tsc -p tsconfig.json --noEmit",
     "clean": "rimraf dist coverage",
     "check:vscode-version": "node scripts/check-vscode-versions.mjs",
-    "mkdist": "mkdir -p dist ../dist",
+    "mkdist": "node -e \"for (const d of ['dist', '../dist']) require('node:fs').mkdirSync(d, { recursive: true })\"",
     "package": "pnpm run mkdist && vsce package --no-dependencies --out ../dist/cliff-toml-language.vsix"
   },
   "dependencies": {
@@ -95,10 +95,10 @@
   "devDependencies": {
     "@types/node": "^26",
     "@types/vscode": "~1.125.0",
-    "ts-loader": "^9.6.0",
-    "typescript": "^6.0.3",
-    "webpack": "^5.107.2",
-    "webpack-cli": "^7.0.3",
-    "@vscode/vsce": "^3.9.2"
+    "ts-loader": "^10.0.0",
+    "typescript": "^7.1.2",
+    "webpack": "^5.114.1",
+    "webpack-cli": "^7.3.3",
+    "@vscode/vsce": "^4.1.1"
   }
 }
