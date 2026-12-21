@@ -1,0 +1,15 @@
+# Symlinks into the git-cliff submodule dangle in GitHub action archives (no submodules),
+# which breaks `uses: $/...` local action downloads. Exclude them from archives.
+.cliff/tomls/azure-devops-keepachangelog.toml export-ignore
+.cliff/tomls/cocogitto.toml export-ignore
+.cliff/tomls/detailed.toml export-ignore
+.cliff/tomls/git-cliff-default.toml export-ignore
+.cliff/tomls/git-cliff.toml export-ignore
+.cliff/tomls/github-keepachangelog.toml export-ignore
+.cliff/tomls/github.toml export-ignore
+.cliff/tomls/minimal.toml export-ignore
+.cliff/tomls/keepachangelog.toml export-ignore
+.cliff/tomls/scoped.toml export-ignore
+.cliff/tomls/scopesorted.toml export-ignore
+.cliff/tomls/statistics.toml export-ignore
+.cliff/tomls/unconventional.toml export-ignore
