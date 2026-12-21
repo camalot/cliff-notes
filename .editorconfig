@@ -16,3 +16,14 @@ indent_size = 4
 [*.{md,mdx}]
 indent_style = space
 indent_size = 2
+
+[CONTRIBUTING.md]
+  indent_size = unset
+
+[*.pdn]
+indent_style = unset
+indent_size = unset
+trim_trailing_whitespace = unset
+insert_final_newline = unset
+end_of_line = unset
+charset = 'binary'

@@ -104,11 +104,11 @@ RUN count=$(find .cliff/tomls -maxdepth 1 -name "*.toml" -type l | wc -l); \
 
 # Run as a non-root user
 RUN useradd --create-home --shell /usr/sbin/nologin --uid 10001 cliffnotes && \
-    chown -R cliffnotes:cliffnotes /app
+    chown -R 10001:10001 /app
 USER cliffnotes
 
 EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
-  CMD curl -fsS http://127.0.0.1:3001/api/health || exit 1
+  CMD ["curl", "-fsS",  "http://127.0.0.1:3001/api/health"]
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["node", "apps/api/dist/index.js"]
