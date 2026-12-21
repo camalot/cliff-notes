@@ -122,10 +122,9 @@ export default defineConfig([
       'n/resolverExtensions': [".ts", ".tsx", ".d.ts", ".js", ".mjs", ".cjs", ".json"],
     },
     rules: {
-      // Configure no-missing-import to try TypeScript extensions before erroring
-      'n/no-missing-import': ['error', {
-        tryExtensions: [".ts", ".tsx", ".d.ts", ".js", ".jsx", ".mjs", ".cjs", ".json"],
-      }],
+      // Import resolution is validated by `tsc` (pnpm typecheck). Super-Linter runs without the
+      // repo's node_modules installed, so this rule can only produce false positives there.
+      'n/no-missing-import': 'off',
       // Allow extensionless imports (disable requirement to specify file extensions)
       'n/file-extension-in-import': 'off',
       // Application code, not a published package – disable unpublished import rule
@@ -137,13 +136,6 @@ export default defineConfig([
     files: ["apps/web/**/*.{ts,tsx}", "tests/e2e/**/*.ts"],
     rules: {
       "n/no-unsupported-features/node-builtins": "off",
-    },
-  },
-  {
-    // `vscode` is provided by the VS Code extension host, not installed from npm
-    files: ["vscode-extension/**/*.{ts,tsx}"],
-    rules: {
-      "n/no-missing-import": ["error", { allowModules: ["vscode"] }],
     },
   },
 ]);
