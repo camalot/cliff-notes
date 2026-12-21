@@ -1,6 +1,6 @@
-name: "💬 Other"
+name: '💬 Other'
 description: "General issue or question that doesn't fit the other categories"
-labels: ["triage"]
+labels: ['triage']
 assignees: []
 body:
   - type: markdown
@@ -11,8 +11,8 @@ body:
   - type: input
     id: title
     attributes:
-      label: "Title"
-      description: "Brief description of the issue"
+      label: 'Title'
+      description: 'Brief description of the issue'
       placeholder: "What's on your mind?"
     validations:
       required: true
@@ -20,24 +20,24 @@ body:
   - type: textarea
     id: description
     attributes:
-      label: "Description"
-      description: "Provide as much detail as possible"
-      placeholder: "Tell us more about your issue..."
+      label: 'Description'
+      description: 'Provide as much detail as possible'
+      placeholder: 'Tell us more about your issue...'
     validations:
       required: true
 
   - type: textarea
     id: context
     attributes:
-      label: "Additional Context"
-      description: "Any additional information that might be helpful"
-      placeholder: "Screenshots, logs, or anything else relevant..."
+      label: 'Additional Context'
+      description: 'Any additional information that might be helpful'
+      placeholder: 'Screenshots, logs, or anything else relevant...'
 
   - type: checkboxes
     id: checklist
     attributes:
-      label: "Checklist"
+      label: 'Checklist'
       options:
-        - label: "I have searched existing issues"
+        - label: 'I have searched existing issues'
           required: true
-        - label: "This issue is not better suited for Discussions"
+        - label: 'This issue is not better suited for Discussions'

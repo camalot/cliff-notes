@@ -1,39 +1,39 @@
-import { useCallback, useEffect, useState } from "react";
-import { api } from "./api";
-import { parseGistTree, type GistProject } from "./gist-format";
-import { getGistPat } from "./gist-config";
+import { useCallback, useEffect, useState } from 'react'
+import { api } from './api'
+import { parseGistTree, type GistProject } from './gist-format'
+import { getGistPat } from './gist-config'
 
 interface UseGistTreeResult {
-  projects: GistProject[];
-  loading: boolean;
-  error: string | null;
-  refresh: () => void;
+  projects: GistProject[]
+  loading: boolean
+  error: string | null
+  refresh: () => void
 }
 
 export function useGistTree(gistId: string | null): UseGistTreeResult {
-  const [projects, setProjects] = useState<GistProject[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [projects, setProjects] = useState<GistProject[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(async () => {
-    if (!gistId) return;
-    setLoading(true);
-    setError(null);
+    if (!gistId) return
+    setLoading(true)
+    setError(null)
     try {
-      const pat = getGistPat();
-      const gist = await api.getGist(gistId, pat);
-      setProjects(parseGistTree(gist.files));
+      const pat = getGistPat()
+      const gist = await api.getGist(gistId, pat)
+      setProjects(parseGistTree(gist.files))
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to load Gist";
-      setError(msg);
+      const msg = err instanceof Error ? err.message : 'Failed to load Gist'
+      setError(msg)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  }, [gistId]);
+  }, [gistId])
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void refresh()
+  }, [refresh])
 
-  return { projects, loading, error, refresh };
+  return { projects, loading, error, refresh }
 }

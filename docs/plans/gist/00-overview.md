@@ -6,18 +6,18 @@ Parent plan for all GitHub Gist save/load work. Read this first.
 
 ## Decisions Made
 
-| Question | Decision |
-|---|---|
-| Where do Gist API calls run? | **Server-side proxy** — browser → Fastify → GitHub API |
-| PAT vs OAuth token | **Both**: OAuth token (already in session) used automatically when logged in; PAT accepted as `X-GitHub-Token` header as override/fallback |
-| OAuth scope change needed | `"read:user"` → `"read:user gist"` — required for write access |
-| Existing sessions after scope change | Treated as PAT-required until user re-authenticates |
-| project-id change | **Decouple** — keep session UUID (`cliff-notes:project-id:v1`) for rate-limit header, add new per-playground `playgroundId` for content addressing |
-| Gist folder encoding | Clean paths: `<project-uuid>/<playground-uuid>.cliff-notes` + JSON metadata files |
-| Gist privacy on creation | **User chooses** via toggle in Save to Gist modal |
-| Number of gists | **One global gist** — single Gist ID saved in `localStorage` holds all projects |
-| Metadata file contents | `{ id, name, description, createdAt, updatedAt }` (JSON) |
-| Save button behavior | **Split button** — main area = last-used action, chevron = dropdown menu |
+| Question                             | Decision                                                                                                                                           |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Where do Gist API calls run?         | **Server-side proxy** — browser → Fastify → GitHub API                                                                                             |
+| PAT vs OAuth token                   | **Both**: OAuth token (already in session) used automatically when logged in; PAT accepted as `X-GitHub-Token` header as override/fallback         |
+| OAuth scope change needed            | `"read:user"` → `"read:user gist"` — required for write access                                                                                     |
+| Existing sessions after scope change | Treated as PAT-required until user re-authenticates                                                                                                |
+| project-id change                    | **Decouple** — keep session UUID (`cliff-notes:project-id:v1`) for rate-limit header, add new per-playground `playgroundId` for content addressing |
+| Gist folder encoding                 | Clean paths: `<project-uuid>/<playground-uuid>.cliff-notes` + JSON metadata files                                                                  |
+| Gist privacy on creation             | **User chooses** via toggle in Save to Gist modal                                                                                                  |
+| Number of gists                      | **One global gist** — single Gist ID saved in `localStorage` holds all projects                                                                    |
+| Metadata file contents               | `{ id, name, description, createdAt, updatedAt }` (JSON)                                                                                           |
+| Save button behavior                 | **Split button** — main area = last-used action, chevron = dropdown menu                                                                           |
 
 ---
 
@@ -35,6 +35,7 @@ cliff-notes.gist                                  ← marker file, identifies th
 ### Metadata File Format
 
 `<project-uuid>.metadata`:
+
 ```json
 {
   "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -46,6 +47,7 @@ cliff-notes.gist                                  ← marker file, identifies th
 ```
 
 `<project-uuid>/<playground-uuid>.metadata`:
+
 ```json
 {
   "id": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
@@ -58,6 +60,7 @@ cliff-notes.gist                                  ← marker file, identifies th
 ```
 
 `cliff-notes.gist`:
+
 ```json
 {
   "version": "1",
@@ -151,29 +154,29 @@ Unit 7: Testing (all units)
 
 ### New files
 
-| Path | Description |
-|---|---|
-| `apps/api/src/routes/gist.ts` | Gist proxy routes |
-| `apps/api/src/services/gist.ts` | GitHub Gist API service |
-| `apps/web/src/lib/gist-config.ts` | PAT + Gist ID localStorage helpers |
-| `apps/web/src/lib/gist-format.ts` | Gist file structure types + parsing |
-| `apps/web/src/components/GistExplorer.tsx` | Tree view component |
-| `apps/web/src/components/SaveToGistModal.tsx` | Save to Gist dialog |
-| `apps/web/src/components/ui/SplitButton.tsx` | Split button UI primitive |
+| Path                                          | Description                         |
+| --------------------------------------------- | ----------------------------------- |
+| `apps/api/src/routes/gist.ts`                 | Gist proxy routes                   |
+| `apps/api/src/services/gist.ts`               | GitHub Gist API service             |
+| `apps/web/src/lib/gist-config.ts`             | PAT + Gist ID localStorage helpers  |
+| `apps/web/src/lib/gist-format.ts`             | Gist file structure types + parsing |
+| `apps/web/src/components/GistExplorer.tsx`    | Tree view component                 |
+| `apps/web/src/components/SaveToGistModal.tsx` | Save to Gist dialog                 |
+| `apps/web/src/components/ui/SplitButton.tsx`  | Split button UI primitive           |
 
 ### Modified files
 
-| Path | Change |
-|---|---|
-| `apps/api/src/services/github-oauth.ts` | Add `gist` to OAuth scope |
-| `apps/api/src/server.ts` | Register `gistRoutes` |
-| `apps/api/src/config.ts` | No changes needed (authEnabled already controls gist access) |
-| `apps/web/src/lib/storage.ts` | Add `playgroundId?: string` to `PersistedState` |
-| `apps/web/src/lib/playground-file.ts` | Use `state.playgroundId` in metadata `id` field |
-| `apps/web/src/lib/api.ts` | Add Gist API methods |
-| `apps/web/src/store.ts` | Add `playgroundId`, `gistProjectId` state + actions |
-| `apps/web/src/components/Toolbar.tsx` | Replace Save button with SplitButton |
-| `apps/web/src/components/LoadPlaygroundModal.tsx` | Add Gist section + explorer view |
+| Path                                              | Change                                                       |
+| ------------------------------------------------- | ------------------------------------------------------------ |
+| `apps/api/src/services/github-oauth.ts`           | Add `gist` to OAuth scope                                    |
+| `apps/api/src/server.ts`                          | Register `gistRoutes`                                        |
+| `apps/api/src/config.ts`                          | No changes needed (authEnabled already controls gist access) |
+| `apps/web/src/lib/storage.ts`                     | Add `playgroundId?: string` to `PersistedState`              |
+| `apps/web/src/lib/playground-file.ts`             | Use `state.playgroundId` in metadata `id` field              |
+| `apps/web/src/lib/api.ts`                         | Add Gist API methods                                         |
+| `apps/web/src/store.ts`                           | Add `playgroundId`, `gistProjectId` state + actions          |
+| `apps/web/src/components/Toolbar.tsx`             | Replace Save button with SplitButton                         |
+| `apps/web/src/components/LoadPlaygroundModal.tsx` | Add Gist section + explorer view                             |
 
 ---
 

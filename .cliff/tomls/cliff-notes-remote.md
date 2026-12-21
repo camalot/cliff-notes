@@ -7,6 +7,7 @@ description: |
 -->
 
 <!-- markdownlint-disable -->
+
 This toml focuses on remote configuration of [git-cliff](https://github.com/orhun/git-cliff). It works with all remote repositories. But it also falls back to local configuration if no remote repository is detected.
 
 ## Supported Remote Repositories
@@ -19,12 +20,12 @@ This toml focuses on remote configuration of [git-cliff](https://github.com/orhu
 
 ## Optional Configuration
 
-| Option | Description | Default |
-| --- | --- | --- |
-| SHOW_STATISTICS | Show commit statistics | `true` |
-| SHOW_CHART | Show statistics chart | `true` |
-| SHOW_CONTRIBUTORS | Show the grouped contributors | `true` |
-| GROUP_BY_SCOPE | Group commits by scope | `true` |
+| Option            | Description                   | Default |
+| ----------------- | ----------------------------- | ------- |
+| SHOW_STATISTICS   | Show commit statistics        | `true`  |
+| SHOW_CHART        | Show statistics chart         | `true`  |
+| SHOW_CONTRIBUTORS | Show the grouped contributors | `true`  |
+| GROUP_BY_SCOPE    | Group commits by scope        | `true`  |
 
 ## Commit PreProcessors
 

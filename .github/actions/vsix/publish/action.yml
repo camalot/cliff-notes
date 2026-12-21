@@ -3,11 +3,11 @@ name: Publish VSIX
 description: Publish the VSIX package to the marketplaces.
 inputs:
   token:
-    description: "GitHub token for authentication"
+    description: 'GitHub token for authentication'
     required: false
     default: ${{ github.token }}
   artifact-name:
-    description: "Name of the artifact to download. If unspecified, all artifacts for the run are downloaded."
+    description: 'Name of the artifact to download. If unspecified, all artifacts for the run are downloaded.'
     required: false
     default: ''
   artifact-pattern:
@@ -23,11 +23,11 @@ inputs:
     required: false
     default: 'true'
   openvsx-token:
-    description: "Token for publishing to Open VSX Registry"
+    description: 'Token for publishing to Open VSX Registry'
     required: false
     default: ''
   vs-marketplace-token:
-    description: "Token for publishing to Visual Studio Marketplace"
+    description: 'Token for publishing to Visual Studio Marketplace'
     required: false
     default: ''
   dry-run:

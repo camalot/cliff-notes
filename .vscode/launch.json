@@ -9,9 +9,7 @@
         "--extensionDevelopmentPath=${workspaceFolder}/vscode-extension",
         "--disable-extensions"
       ],
-      "outFiles": [
-        "${workspaceFolder}/vscode-extension/dist/**/*.js"
-      ],
+      "outFiles": ["${workspaceFolder}/vscode-extension/dist/**/*.js"],
       "preLaunchTask": "pnpm: build"
     }
   ]

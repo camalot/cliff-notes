@@ -7,10 +7,10 @@ has_toc: false
 ---
 
 <!-- markdownlint-disable MD022 MD025 -->
+
 # Cliff-Notes Remote
+
 {: .no_toc }
-
-
 
 {% include toc.md %}
 

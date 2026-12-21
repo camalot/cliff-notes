@@ -1,33 +1,40 @@
-import { useState } from "react";
-import { IconButton } from "./ui/IconButton";
-import { SplitButton } from "./ui/SplitButton";
-import { downloadPlayground } from "@/lib/playground-file";
-import { siteConfig } from "@/lib/site-config";
-import { ShareModal } from "./ShareModal";
-import { LoadPlaygroundModal } from "./LoadPlaygroundModal";
-import { SaveToGistModal } from "./SaveToGistModal";
-import { PlaygroundName } from "./PlaygroundName";
-import { ConfirmResetModal, getSkipResetConfirm } from "./ConfirmResetModal";
-import { IntegrityError } from "@/lib/integrity";
-import type { PersistedState } from "@/lib/storage";
-import type { RenderOptionsState } from "./OptionsPane";
-import { Icon } from "./ui/Icon";
-import { UserMenu } from "./UserMenu";
-import { LoginModal } from "./LoginModal";
-import { useAppStore } from "@/store";
-import { getLastSaveAction, setLastSaveAction, type SaveAction } from "../lib/gist-config";
+import { useState } from 'react'
+import { IconButton } from './ui/IconButton'
+import { SplitButton } from './ui/SplitButton'
+import { downloadPlayground } from '@/lib/playground-file'
+import { siteConfig } from '@/lib/site-config'
+import { ShareModal } from './ShareModal'
+import { LoadPlaygroundModal } from './LoadPlaygroundModal'
+import { SaveToGistModal } from './SaveToGistModal'
+import { PlaygroundName } from './PlaygroundName'
+import { ConfirmResetModal, getSkipResetConfirm } from './ConfirmResetModal'
+import { IntegrityError } from '@/lib/integrity'
+import type { PersistedState } from '@/lib/storage'
+import type { RenderOptionsState } from './OptionsPane'
+import { Icon } from './ui/Icon'
+import { UserMenu } from './UserMenu'
+import { LoginModal } from './LoginModal'
+import { useAppStore } from '@/store'
+import {
+  getLastSaveAction,
+  setLastSaveAction,
+  type SaveAction
+} from '../lib/gist-config'
 
 interface Props {
-  onReset: () => void | Promise<void>;
-  onLoad: (state: PersistedState) => void;
-  onIntegrityError: (error: IntegrityError, recoveredState?: PersistedState) => void;
-  cliffToml: string;
-  commits: unknown[];
-  tags: unknown[];
-  options: RenderOptionsState;
-  name: string;
-  onChangeName: (v: string) => void;
-  onResetWithTemplate?: (templateId: string) => Promise<void>;
+  onReset: () => void | Promise<void>
+  onLoad: (state: PersistedState) => void
+  onIntegrityError: (
+    error: IntegrityError,
+    recoveredState?: PersistedState
+  ) => void
+  cliffToml: string
+  commits: unknown[]
+  tags: unknown[]
+  options: RenderOptionsState
+  name: string
+  onChangeName: (v: string) => void
+  onResetWithTemplate?: (templateId: string) => Promise<void>
 }
 
 export function Toolbar({
@@ -40,30 +47,37 @@ export function Toolbar({
   options,
   name,
   onChangeName,
-  onResetWithTemplate,
+  onResetWithTemplate
 }: Props) {
-  const [showShareModal, setShowShareModal] = useState(false);
-  const [showLoadModal, setShowLoadModal] = useState(false);
-  const [showResetModal, setShowResetModal] = useState(false);
-  const [showSaveToGistModal, setShowSaveToGistModal] = useState(false);
-  const [saveAction, setSaveAction] = useState<SaveAction>(getLastSaveAction);
+  const [showShareModal, setShowShareModal] = useState(false)
+  const [showLoadModal, setShowLoadModal] = useState(false)
+  const [showResetModal, setShowResetModal] = useState(false)
+  const [showSaveToGistModal, setShowSaveToGistModal] = useState(false)
+  const [saveAction, setSaveAction] = useState<SaveAction>(getLastSaveAction)
 
-  const { user, authLoading, authEnabled, loginModalOpen, setLoginModalOpen, logout } = useAppStore();
+  const {
+    user,
+    authLoading,
+    authEnabled,
+    loginModalOpen,
+    setLoginModalOpen,
+    logout
+  } = useAppStore()
 
   const handleResetClick = () => {
     if (getSkipResetConfirm()) {
-      void onReset();
+      void onReset()
     } else {
-      setShowResetModal(true);
+      setShowResetModal(true)
     }
-  };
+  }
 
   const handleSave = async () => {
-    await downloadPlayground({ cliffToml, commits, tags, options, name });
-  };
+    await downloadPlayground({ cliffToml, commits, tags, options, name })
+  }
 
   const navLinkClass =
-    "inline-flex items-center justify-center w-7 h-7 rounded text-muted-fg hover:text-fg transition-colors";
+    'inline-flex items-center justify-center w-7 h-7 rounded text-muted-fg hover:text-fg transition-colors'
 
   return (
     <>
@@ -83,7 +97,7 @@ export function Toolbar({
               <span className="text-accent">cliff</span>-notes
             </span>
             <span className="text-xs text-muted-fg hidden sm:inline leading-tight">
-              a playground for{" "}
+              a playground for{' '}
               <a
                 href="https://git-cliff.org/"
                 target="_blank"
@@ -189,31 +203,31 @@ export function Toolbar({
           />
           <SplitButton
             actions={[
-              { key: "local", label: "Save Locally", icon: "bs:download" },
+              { key: 'local', label: 'Save Locally', icon: 'bs:download' },
               {
-                key: "gist",
-                label: "Save to GitHub Gist",
-                icon: "vsc:cloud-download",
-              },
+                key: 'gist',
+                label: 'Save to GitHub Gist',
+                icon: 'vsc:cloud-download'
+              }
             ]}
             activeKey={saveAction}
-            onAction={(key) => {
-              if (key === "local") {
+            onAction={key => {
+              if (key === 'local') {
                 void downloadPlayground({
                   cliffToml,
                   commits,
                   tags,
                   options,
-                  name,
-                });
+                  name
+                })
               } else {
-                setShowSaveToGistModal(true);
+                setShowSaveToGistModal(true)
               }
             }}
-            onChangeActiveKey={(key) => {
-              const action = key as SaveAction;
-              setSaveAction(action);
-              setLastSaveAction(action);
+            onChangeActiveKey={key => {
+              const action = key as SaveAction
+              setSaveAction(action)
+              setLastSaveAction(action)
             }}
           />
           <span className="w-px h-5 bg-border mx-0.5" aria-hidden="true" />
@@ -246,8 +260,8 @@ export function Toolbar({
           title="Reset all to defaults"
           description="This will reset your cliff.toml, commits, tags, and options to their default values. This cannot be undone."
           onConfirm={() => {
-            setShowResetModal(false);
-            void onReset();
+            setShowResetModal(false)
+            void onReset()
           }}
           onCancel={() => setShowResetModal(false)}
           onSave={handleSave}
@@ -273,5 +287,5 @@ export function Toolbar({
       )}
       {authEnabled && loginModalOpen && <LoginModal />}
     </>
-  );
+  )
 }

@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
-import { useAppStore } from "../store";
-import { api, ApiError } from "../lib/api";
+import { useState, useEffect } from 'react'
+import { useAppStore } from '../store'
+import { api, ApiError } from '../lib/api'
 import {
   getGistId,
   setGistId,
@@ -11,8 +11,8 @@ import {
   setSavePat,
   getGistProjectId,
   setGistProjectId,
-  clearGistProjectId,
-} from "../lib/gist-config";
+  clearGistProjectId
+} from '../lib/gist-config'
 import {
   buildGistSaveFiles,
   generatePlaygroundId,
@@ -21,172 +21,188 @@ import {
   playgroundFilename,
   playgroundMetadataFilename,
   type GistPlayground,
-  type GistProject,
-} from "../lib/gist-format";
-import { serializePlayground } from "../lib/playground-file";
-import { GistExplorer } from "./GistExplorer";
-import { GistPatSection } from "./GistPatSection";
-import { Button } from "./ui/button";
-import { Toggle } from "./ui/Toggle";
-import { Icon } from "./ui/Icon";
-import { toast } from "../lib/toast";
+  type GistProject
+} from '../lib/gist-format'
+import { serializePlayground } from '../lib/playground-file'
+import { GistExplorer } from './GistExplorer'
+import { GistPatSection } from './GistPatSection'
+import { Button } from './ui/button'
+import { Toggle } from './ui/Toggle'
+import { Icon } from './ui/Icon'
+import { toast } from '../lib/toast'
 
 interface SaveToGistModalProps {
-  onClose: () => void;
+  onClose: () => void
 }
 
 export function SaveToGistModal({ onClose }: SaveToGistModalProps) {
-  const { cliffToml, commits, tags, options, name, playgroundId, user, authEnabled, setLoginModalOpen } = useAppStore();
-  const setPlaygroundId = useAppStore((s) => s.setPlaygroundId);
+  const {
+    cliffToml,
+    commits,
+    tags,
+    options,
+    name,
+    playgroundId,
+    user,
+    authEnabled,
+    setLoginModalOpen
+  } = useAppStore()
+  const setPlaygroundId = useAppStore(s => s.setPlaygroundId)
 
   // ── PAT state ──────────────────────────────────────────────────────────────
-  const [pat, setPat] = useState(getGistPat() ?? "");
-  const [savePat, setSavePatState] = useState(getSavePat());
+  const [pat, setPat] = useState(getGistPat() ?? '')
+  const [savePat, setSavePatState] = useState(getSavePat())
 
   // ── Gist ID (reactive so 404 clearing propagates to UI) ───────────────────
-  const [localGistId, setLocalGistId] = useState<string | null>(getGistId);
+  const [localGistId, setLocalGistId] = useState<string | null>(getGistId)
 
-  const effectivePat = pat.trim() || null;
+  const effectivePat = pat.trim() || null
 
   // ── Explorer state ─────────────────────────────────────────────────────────
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
-    getGistProjectId(),
-  );
-  const [selectedExisting, setSelectedExisting] = useState<GistPlayground | null>(null);
-  const [projects, setProjects] = useState<GistProject[]>([]);
-  const [explorerLoading, setExplorerLoading] = useState(false);
-  const [explorerError, setExplorerError] = useState<string | null>(null);
+    getGistProjectId()
+  )
+  const [selectedExisting, setSelectedExisting] =
+    useState<GistPlayground | null>(null)
+  const [projects, setProjects] = useState<GistProject[]>([])
+  const [explorerLoading, setExplorerLoading] = useState(false)
+  const [explorerError, setExplorerError] = useState<string | null>(null)
 
   // ── Save state ─────────────────────────────────────────────────────────────
-  const defaultFileName = `${(name || "untitled-playground").toLowerCase().replace(/\s+/g, "-")}.cliff-notes`;
-  const [fileName, setFileName] = useState(defaultFileName);
-  const [isPublic, setIsPublic] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const defaultFileName = `${(name || 'untitled-playground').toLowerCase().replace(/\s+/g, '-')}.cliff-notes`
+  const [fileName, setFileName] = useState(defaultFileName)
+  const [isPublic, setIsPublic] = useState(false)
+  const [saving, setSaving] = useState(false)
 
   // ── Load tree ──────────────────────────────────────────────────────────────
 
   async function refreshProjects(gistId: string, pat: string | null) {
-    setExplorerLoading(true);
-    setExplorerError(null);
+    setExplorerLoading(true)
+    setExplorerError(null)
     try {
-      const gist = await api.getGist(gistId, pat);
-      setProjects(parseGistTree(gist.files));
+      const gist = await api.getGist(gistId, pat)
+      setProjects(parseGistTree(gist.files))
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) {
-        clearGistId();
-        clearGistProjectId();
-        setLocalGistId(null);
-        setSelectedProjectId(null);
-        setProjects([]);
+        clearGistId()
+        clearGistProjectId()
+        setLocalGistId(null)
+        setSelectedProjectId(null)
+        setProjects([])
       } else {
-        setExplorerError(err instanceof Error ? err.message : "Failed to load Gist");
+        setExplorerError(
+          err instanceof Error ? err.message : 'Failed to load Gist'
+        )
       }
     } finally {
-      setExplorerLoading(false);
+      setExplorerLoading(false)
     }
   }
 
   // Auto-load on mount only when auth is available (logged in or stored PAT)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const storedId = getGistId();
-    const storedPat = (getGistPat() ?? "").trim() || null;
+    const storedId = getGistId()
+    const storedPat = (getGistPat() ?? '').trim() || null
     if (storedId && (user || storedPat)) {
-      void refreshProjects(storedId, storedPat);
+      void refreshProjects(storedId, storedPat)
     }
-  }, []);
+  }, [])
 
   // Sync fileName when user selects an existing playground to overwrite
   useEffect(() => {
     if (selectedExisting) {
-      setFileName(`${selectedExisting.name}.cliff-notes`);
+      setFileName(`${selectedExisting.name}.cliff-notes`)
     }
-  }, [selectedExisting?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selectedExisting?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Create project handler ─────────────────────────────────────────────────
 
   function handleCreateProject(projectName: string) {
-    const newId = crypto.randomUUID();
-    const now = new Date().toISOString();
+    const newId = crypto.randomUUID()
+    const now = new Date().toISOString()
     const newProject: GistProject = {
       id: newId,
       name: projectName,
-      description: "",
+      description: '',
       createdAt: now,
       updatedAt: now,
-      playgrounds: [],
-    };
-    setProjects((prev) => [...prev, newProject]);
-    setSelectedProjectId(newId);
+      playgrounds: []
+    }
+    setProjects(prev => [...prev, newProject])
+    setSelectedProjectId(newId)
   }
 
   // ── Delete handlers ────────────────────────────────────────────────────────
 
-  async function handleDeletePlayground(project: GistProject, pg: GistPlayground) {
-    const gistId = localGistId;
-    if (!gistId) return;
+  async function handleDeletePlayground(
+    project: GistProject,
+    pg: GistPlayground
+  ) {
+    const gistId = localGistId
+    if (!gistId) return
     const files: Record<string, null> = {
       [playgroundFilename(project.id, pg.id)]: null,
-      [playgroundMetadataFilename(project.id, pg.id)]: null,
-    };
-    await api.updateGist(gistId, files, effectivePat);
-    setProjects((prev) =>
-      prev.map((p) =>
-        p.id === project.id
-          ? { ...p, playgrounds: p.playgrounds.filter((x) => x.id !== pg.id) }
-          : p,
-      ),
-    );
-    if (selectedExisting?.id === pg.id) {
-      setSelectedExisting(null);
-      setFileName(defaultFileName);
+      [playgroundMetadataFilename(project.id, pg.id)]: null
     }
-    toast.success("Playground deleted");
+    await api.updateGist(gistId, files, effectivePat)
+    setProjects(prev =>
+      prev.map(p =>
+        p.id === project.id
+          ? { ...p, playgrounds: p.playgrounds.filter(x => x.id !== pg.id) }
+          : p
+      )
+    )
+    if (selectedExisting?.id === pg.id) {
+      setSelectedExisting(null)
+      setFileName(defaultFileName)
+    }
+    toast.success('Playground deleted')
   }
 
   async function handleDeleteProject(project: GistProject) {
-    const gistId = localGistId;
-    if (!gistId) return;
+    const gistId = localGistId
+    if (!gistId) return
     const files: Record<string, null> = {
-      [projectMetadataFilename(project.id)]: null,
-    };
+      [projectMetadataFilename(project.id)]: null
+    }
     for (const pg of project.playgrounds) {
-      files[playgroundFilename(project.id, pg.id)] = null;
-      files[playgroundMetadataFilename(project.id, pg.id)] = null;
+      files[playgroundFilename(project.id, pg.id)] = null
+      files[playgroundMetadataFilename(project.id, pg.id)] = null
     }
-    await api.updateGist(gistId, files, effectivePat);
-    setProjects((prev) => prev.filter((p) => p.id !== project.id));
+    await api.updateGist(gistId, files, effectivePat)
+    setProjects(prev => prev.filter(p => p.id !== project.id))
     if (selectedProjectId === project.id) {
-      setSelectedProjectId(null);
-      setSelectedExisting(null);
-      setFileName(defaultFileName);
+      setSelectedProjectId(null)
+      setSelectedExisting(null)
+      setFileName(defaultFileName)
     }
-    toast.success("Project deleted");
+    toast.success('Project deleted')
   }
 
   // ── Save handler ───────────────────────────────────────────────────────────
 
   async function handleSave() {
     if (!selectedProjectId) {
-      toast.error("Select or create a project first.");
-      return;
+      toast.error('Select or create a project first.')
+      return
     }
 
-    setSaving(true);
+    setSaving(true)
     try {
       // Persist PAT preference
       if (savePat && effectivePat) {
-        setGistPat(effectivePat);
-        setSavePat(true);
+        setGistPat(effectivePat)
+        setSavePat(true)
       } else if (!savePat) {
-        setSavePat(false); // also clears stored PAT
+        setSavePat(false) // also clears stored PAT
       }
 
       // Use existing playground ID when overwriting, otherwise generate a new one
-      const pId = selectedExisting?.id ?? playgroundId ?? generatePlaygroundId();
-      const project = projects.find((p) => p.id === selectedProjectId);
-      const effectiveFileName = fileName.trim() || defaultFileName;
-      const playgroundName = effectiveFileName.replace(/\.cliff-notes$/, "");
+      const pId = selectedExisting?.id ?? playgroundId ?? generatePlaygroundId()
+      const project = projects.find(p => p.id === selectedProjectId)
+      const effectiveFileName = fileName.trim() || defaultFileName
+      const playgroundName = effectiveFileName.replace(/\.cliff-notes$/, '')
 
       const content = await serializePlayground({
         cliffToml,
@@ -194,49 +210,50 @@ export function SaveToGistModal({ onClose }: SaveToGistModalProps) {
         tags,
         options,
         name,
-        playgroundId: pId,
-      });
+        playgroundId: pId
+      })
 
-      const existingPlayground = selectedExisting ?? project?.playgrounds.find((pg) => pg.id === pId);
+      const existingPlayground =
+        selectedExisting ?? project?.playgrounds.find(pg => pg.id === pId)
 
       const files = buildGistSaveFiles({
         projectId: selectedProjectId,
-        projectName: project?.name ?? "Untitled Project",
+        projectName: project?.name ?? 'Untitled Project',
         projectDescription: project?.description,
         playgroundId: pId,
         playgroundName,
         playgroundContent: content,
         existingProjectCreatedAt: project?.createdAt,
-        existingPlaygroundCreatedAt: existingPlayground?.createdAt,
-      });
+        existingPlaygroundCreatedAt: existingPlayground?.createdAt
+      })
 
-      let activeGistId = localGistId;
+      let activeGistId = localGistId
 
       if (!activeGistId) {
         const gist = await api.createGist({
-          description: "cliff-notes.dev playground",
+          description: 'cliff-notes.dev playground',
           isPublic,
           files,
-          pat: effectivePat,
-        });
-        activeGistId = gist.id;
-        setGistId(activeGistId);
-        setLocalGistId(activeGistId);
+          pat: effectivePat
+        })
+        activeGistId = gist.id
+        setGistId(activeGistId)
+        setLocalGistId(activeGistId)
       } else {
-        await api.updateGist(activeGistId, files, effectivePat);
+        await api.updateGist(activeGistId, files, effectivePat)
       }
 
-      setPlaygroundId(pId);
-      setGistProjectId(selectedProjectId);
+      setPlaygroundId(pId)
+      setGistProjectId(selectedProjectId)
 
-      toast.success("Saved to GitHub Gist");
-      onClose();
+      toast.success('Saved to GitHub Gist')
+      onClose()
     } catch (err) {
-      toast.error("Failed to save to Gist", {
-        message: err instanceof Error ? err.message : String(err),
-      });
+      toast.error('Failed to save to Gist', {
+        message: err instanceof Error ? err.message : String(err)
+      })
     } finally {
-      setSaving(false);
+      setSaving(false)
     }
   }
 
@@ -245,7 +262,7 @@ export function SaveToGistModal({ onClose }: SaveToGistModalProps) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-      onKeyDown={(e) => e.key === "Escape" && onClose()}
+      onKeyDown={e => e.key === 'Escape' && onClose()}
     >
       <div className="bg-card border border-border rounded-lg shadow-xl w-full max-w-md mx-4 p-6 flex flex-col gap-4">
         <div className="flex items-start justify-between">
@@ -290,8 +307,8 @@ export function SaveToGistModal({ onClose }: SaveToGistModalProps) {
           </div>
           {!localGistId && projects.length === 0 && (
             <p className="text-xs text-muted-fg mb-1">
-              No Gist configured yet. Create a project below — a new Gist will be
-              created on first save.
+              No Gist configured yet. Create a project below — a new Gist will
+              be created on first save.
             </p>
           )}
           <GistExplorer
@@ -299,12 +316,14 @@ export function SaveToGistModal({ onClose }: SaveToGistModalProps) {
             projects={projects}
             loading={explorerLoading}
             error={explorerError}
-            onRefresh={() => localGistId && void refreshProjects(localGistId, effectivePat)}
+            onRefresh={() =>
+              localGistId && void refreshProjects(localGistId, effectivePat)
+            }
             selectedProjectId={selectedProjectId}
-            onSelectProject={(id) => {
-              setSelectedProjectId(id);
-              setSelectedExisting(null);
-              setFileName(defaultFileName);
+            onSelectProject={id => {
+              setSelectedProjectId(id)
+              setSelectedExisting(null)
+              setFileName(defaultFileName)
             }}
             selectedPlaygroundId={selectedExisting?.id ?? null}
             onSelectExistingPlayground={setSelectedExisting}
@@ -321,13 +340,18 @@ export function SaveToGistModal({ onClose }: SaveToGistModalProps) {
           <Toggle
             label="Make gist public"
             checked={isPublic}
-            onChange={(e) => setIsPublic(e.target.checked)}
+            onChange={e => setIsPublic(e.target.checked)}
           />
         )}
 
         {/* Buttons */}
         <div className="flex justify-end gap-2 pt-2">
-          <Button variant="secondary" size="sm" onClick={onClose} disabled={saving}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={onClose}
+            disabled={saving}
+          >
             <Icon name="bs:x-lg" aria-hidden="true" />
             Cancel
           </Button>
@@ -338,10 +362,10 @@ export function SaveToGistModal({ onClose }: SaveToGistModalProps) {
             disabled={saving || !selectedProjectId}
           >
             <Icon name="vsc:github-inverted" aria-hidden="true" />
-            {saving ? "Saving…" : "Save to GitHub Gist"}
+            {saving ? 'Saving…' : 'Save to GitHub Gist'}
           </Button>
         </div>
       </div>
     </div>
-  );
+  )
 }

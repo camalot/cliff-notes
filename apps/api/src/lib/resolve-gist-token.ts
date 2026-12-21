@@ -1,17 +1,17 @@
-import type { FastifyRequest } from "fastify";
-import { getSession } from "./session-store.js";
+import type { FastifyRequest } from 'fastify'
+import { getSession } from './session-store.js'
 
-const SESSION_COOKIE = "sid";
-const PAT_HEADER = "x-github-token";
+const SESSION_COOKIE = 'sid'
+const PAT_HEADER = 'x-github-token'
 
 export class GistAuthError extends Error {
-  constructor(public readonly reason: "unauthenticated" | "no_gist_scope") {
+  constructor(public readonly reason: 'unauthenticated' | 'no_gist_scope') {
     super(
-      reason === "unauthenticated"
-        ? "No GitHub token available. Log in or provide a PAT via X-GitHub-Token."
-        : "Your GitHub login does not have the 'gist' OAuth scope. Re-login or provide a PAT.",
-    );
-    this.name = "GistAuthError";
+      reason === 'unauthenticated'
+        ? 'No GitHub token available. Log in or provide a PAT via X-GitHub-Token.'
+        : "Your GitHub login does not have the 'gist' OAuth scope. Re-login or provide a PAT."
+    )
+    this.name = 'GistAuthError'
   }
 }
 
@@ -24,19 +24,19 @@ export class GistAuthError extends Error {
  */
 export function resolveGistToken(req: FastifyRequest): string {
   // 1. PAT from request header (client sends this for non-OAuth users)
-  const headerToken = (req.headers as Record<string, string>)[PAT_HEADER];
-  if (headerToken && typeof headerToken === "string" && headerToken.trim()) {
-    return headerToken.trim();
+  const headerToken = (req.headers as Record<string, string>)[PAT_HEADER]
+  if (headerToken && typeof headerToken === 'string' && headerToken.trim()) {
+    return headerToken.trim()
   }
 
   // 2. OAuth token from server session
-  const sid = (req.cookies as Record<string, string>)[SESSION_COOKIE];
+  const sid = (req.cookies as Record<string, string>)[SESSION_COOKIE]
   if (sid) {
-    const session = getSession(sid);
+    const session = getSession(sid)
     if (session?.accessToken) {
-      return session.accessToken;
+      return session.accessToken
     }
   }
 
-  throw new GistAuthError("unauthenticated");
+  throw new GistAuthError('unauthenticated')
 }

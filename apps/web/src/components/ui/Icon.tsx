@@ -1,6 +1,13 @@
-import { forwardRef, type HTMLAttributes } from "react";
-import { cn } from "@/lib/cn";
-import { biIcons, bsIcons, octIcons, vscIcons, type IconComponent, type IconName } from "./icon-registry";
+import { forwardRef, type HTMLAttributes } from 'react'
+import { cn } from '@/lib/cn'
+import {
+  biIcons,
+  bsIcons,
+  octIcons,
+  vscIcons,
+  type IconComponent,
+  type IconName
+} from './icon-registry'
 
 export interface IconProps extends HTMLAttributes<HTMLElement> {
   /**
@@ -8,60 +15,63 @@ export interface IconProps extends HTMLAttributes<HTMLElement> {
    * codicons, "go:name" or "octicons:name" for GitHub Octicons, or "/path" or "https://..." for URLs.
    * Icons must be registered in ./icon-registry.ts.
    */
-  name: IconName;
+  name: IconName
   /** Size in pixels. Used for icons (default 16) and image URLs (sets width/height). */
-  size?: number;
+  size?: number
 }
 
 const isUrl = (str: string): boolean => {
-  return str.startsWith("/") || /^https?:\/\//.test(str);
-};
+  return str.startsWith('/') || /^https?:\/\//.test(str)
+}
 
-type IconType = "bootstrap" | "boxicons" | "octicons" | "vscode" | "url";
+type IconType = 'bootstrap' | 'boxicons' | 'octicons' | 'vscode' | 'url'
 
-const libraries: Record<Exclude<IconType, "url">, { icons: Record<string, IconComponent>; label: string }> = {
-  bootstrap: { icons: bsIcons, label: "Bootstrap icon" },
-  boxicons: { icons: biIcons, label: "Boxicons icon" },
-  octicons: { icons: octIcons, label: "Octicon" },
-  vscode: { icons: vscIcons, label: "VSCode icon" },
-};
+const libraries: Record<
+  Exclude<IconType, 'url'>,
+  { icons: Record<string, IconComponent>; label: string }
+> = {
+  bootstrap: { icons: bsIcons, label: 'Bootstrap icon' },
+  boxicons: { icons: biIcons, label: 'Boxicons icon' },
+  octicons: { icons: octIcons, label: 'Octicon' },
+  vscode: { icons: vscIcons, label: 'VSCode icon' }
+}
 
 export const Icon = forwardRef<HTMLElement, IconProps>(
   ({ name, size = 16, className, ...props }, ref) => {
-    let iconType: IconType = "bootstrap";
-    let iconName: string = name;
+    let iconType: IconType = 'bootstrap'
+    let iconName: string = name
 
-    const protocol = name.split(":")[0] || "";
-    const iconNamePart = name.split(":")[1];
+    const protocol = name.split(':')[0] || ''
+    const iconNamePart = name.split(':')[1]
 
     switch (protocol) {
-      case "bi":
-        iconType = "boxicons";
-        iconName = iconNamePart || name;
-        break;
-      case "bs":
-      case "bootstrap":
-        iconType = "bootstrap";
-        iconName = iconNamePart || name;
-        break;
-      case "go":
-      case "octicons":
-      case "octicon":
-        iconType = "octicons";
-        iconName = iconNamePart || name;
-        break;
-      case "vscode":
-      case "vsc":
-        iconType = "vscode";
-        iconName = iconNamePart || name;
-        break;
+      case 'bi':
+        iconType = 'boxicons'
+        iconName = iconNamePart || name
+        break
+      case 'bs':
+      case 'bootstrap':
+        iconType = 'bootstrap'
+        iconName = iconNamePart || name
+        break
+      case 'go':
+      case 'octicons':
+      case 'octicon':
+        iconType = 'octicons'
+        iconName = iconNamePart || name
+        break
+      case 'vscode':
+      case 'vsc':
+        iconType = 'vscode'
+        iconName = iconNamePart || name
+        break
       default:
         if (isUrl(name)) {
-          iconType = "url";
+          iconType = 'url'
         }
     }
 
-    if (iconType === "url") {
+    if (iconType === 'url') {
       return (
         <img
           ref={ref as any}
@@ -73,15 +83,15 @@ export const Icon = forwardRef<HTMLElement, IconProps>(
           className={className}
           {...props}
         />
-      );
+      )
     }
 
-    const { icons, label } = libraries[iconType];
-    const IconComponent = icons[iconName];
+    const { icons, label } = libraries[iconType]
+    const IconComponent = icons[iconName]
 
     if (!IconComponent) {
-      console.warn(`${label} not found: ${iconName}`);
-      return null;
+      console.warn(`${label} not found: ${iconName}`)
+      return null
     }
 
     return (
@@ -91,9 +101,9 @@ export const Icon = forwardRef<HTMLElement, IconProps>(
         aria-hidden="true"
         {...(props as any)}
         // Octicons are plain function components and never received a ref.
-        {...(iconType === "octicons" ? {} : { ref: ref as any })}
+        {...(iconType === 'octicons' ? {} : { ref: ref as any })}
       />
-    );
-  },
-);
-Icon.displayName = "Icon";
+    )
+  }
+)
+Icon.displayName = 'Icon'

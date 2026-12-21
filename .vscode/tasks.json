@@ -5,10 +5,7 @@
       "label": "pnpm: build",
       "type": "shell",
       "command": "pnpm",
-      "args": [
-        "run",
-        "build"
-      ],
+      "args": ["run", "build"],
       "options": {
         "cwd": "${workspaceFolder}/vscode-extension"
       },

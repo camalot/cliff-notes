@@ -40,10 +40,10 @@ integrity error modal when the recomputed hash doesn't match.
 version: '1'
 kind: CliffNotesProject
 metadata:
-  "cliff-notes.dev/name": 'Cliff-Notes Remote'
-  "cliff-notes.dev/id": '444c20a6-81a8-43b6-aae6-0e23937a1534'
-  "cliff-notes.dev/source": 'https://cliff-notes.dev'
-  "cliff-notes.dev/hash": 'Iv9Vk4qP…'
+  'cliff-notes.dev/name': 'Cliff-Notes Remote'
+  'cliff-notes.dev/id': '444c20a6-81a8-43b6-aae6-0e23937a1534'
+  'cliff-notes.dev/source': 'https://cliff-notes.dev'
+  'cliff-notes.dev/hash': 'Iv9Vk4qP…'
 data: |
   N4IgxgpgBAhgRgFwhgRgQ…
 ```
@@ -90,7 +90,7 @@ ${HASH_SEED}|${version}|${payload}
 without padding (43 chars). Hex (64 chars) would also work; base64url is chosen
 to keep URLs shorter, since the URL already contains the LZ payload.
 
-**Metadata is intentionally *not* part of the hash.** Renaming a project
+**Metadata is intentionally _not_ part of the hash.** Renaming a project
 (`cliff-notes.dev/name`) does not invalidate previously-shared files. The id,
 name, and source are descriptive, not part of the integrity contract.
 
@@ -120,18 +120,18 @@ pitfalls flagged in the rubber-duck review:
 New file `apps/web/src/lib/build-config.ts`:
 
 ```ts
-import rootPkg from "../../../../package.json";
+import rootPkg from '../../../../package.json'
 
-const cn = (rootPkg as { cliffNotes?: { hashSeed?: string } }).cliffNotes;
+const cn = (rootPkg as { cliffNotes?: { hashSeed?: string } }).cliffNotes
 
-if (!cn?.hashSeed || typeof cn.hashSeed !== "string") {
+if (!cn?.hashSeed || typeof cn.hashSeed !== 'string') {
   throw new Error(
-    "package.json `cliffNotes.hashSeed` is missing or not a string. " +
-    "Add it before building — the integrity hash depends on it.",
-  );
+    'package.json `cliffNotes.hashSeed` is missing or not a string. ' +
+      'Add it before building — the integrity hash depends on it.'
+  )
 }
 
-export const HASH_SEED: string = cn.hashSeed;
+export const HASH_SEED: string = cn.hashSeed
 ```
 
 `apps/web/tsconfig.json` likely already has `resolveJsonModule: true`; if
@@ -155,9 +155,9 @@ recipe will produce a hash a v1 verifier cannot reconstruct, and vice versa.
 The verifier is dispatched on the on-disk `version:` (or URL `v=`):
 
 ```ts
-const verifier = INTEGRITY_VERIFIERS[version];
-if (!verifier) throw new IntegrityError("unsupported-version", { version });
-const ok = await verifier.verify({ seed, payload, hash });
+const verifier = INTEGRITY_VERIFIERS[version]
+if (!verifier) throw new IntegrityError('unsupported-version', { version })
+const ok = await verifier.verify({ seed, payload, hash })
 ```
 
 `INTEGRITY_VERIFIERS` is a record keyed by version string. v2 would add a new
@@ -208,7 +208,7 @@ state would otherwise persist a fresh value.
 - Replace `encodeToUrlHash` / `decodeFromUrlHash` with versions that emit and
   parse `#s=…&h=…&v=…`.
 - `decodeFromUrlHash` now returns a richer shape:
-  `{ state, payload, hash, version }` (or `null`). The hash is *not* verified
+  `{ state, payload, hash, version }` (or `null`). The hash is _not_ verified
   here — verification is the caller's job because it's async.
 - A new `decodeAndVerify(hash): Promise<PersistedState>` does the full flow:
   decode → look up verifier → verify → return state, throwing `IntegrityError`
@@ -277,10 +277,10 @@ state would otherwise persist a fresh value.
   3. **Never** cleared by share-URL generation or file save. This explicitly
      prevents the "laundering" attack flagged in issue #3: clicking "Load
      anyway" then immediately clicking "Share" produces a URL containing the
-     bypassed payload, and the recipient *still* sees the integrity modal
+     bypassed payload, and the recipient _still_ sees the integrity modal
      because the hash on that URL was just freshly computed against the
      bypassed payload — wait, no — the new share URL would carry a valid
-     hash. So the relevant defense is the *banner*: the local user keeps
+     hash. So the relevant defense is the _banner_: the local user keeps
      seeing it until they actually edit. We accept that a determined user
      can re-share bypassed content by editing one character. The system
      stops being silent about it, which is the achievable goal.
@@ -299,7 +299,7 @@ state would otherwise persist a fresh value.
 - **Startup gate (issue #1):** if `window.location.hash` is non-empty on
   first mount, render a minimal full-screen loading state (the existing
   `ToastContainer` plus a centered `<Icon name="..." />` and the text
-  "Loading shared playground…") *instead of* the main layout. The store has
+  "Loading shared playground…") _instead of_ the main layout. The store has
   not yet been mutated, so localStorage state is still in memory but not
   visible. When the async decode finishes:
   - **Success:** call `applyPersistedState(state)`, `setUntrusted(false)`,
@@ -389,7 +389,7 @@ integrity-checked. Justification:
 - Migrating existing localStorage entries (which have no `hash` field) would
   pop the integrity modal on every returning user's first load, for no
   security benefit.
-- The `untrusted` flag *is* persisted in localStorage so the banner survives
+- The `untrusted` flag _is_ persisted in localStorage so the banner survives
   reloads (issue #5), but the underlying state is never re-verified against
   a hash on read.
 
@@ -442,7 +442,7 @@ the decision — please challenge it on its merits if you disagree.
 
 3. **[High] Share/Save launders bypassed state.** **Accepted in modified
    form.** The original "clear on share/save" rule is removed. New rules
-   (§6): `untrusted` is set by "Load anyway" and cleared by *any* mutating
+   (§6): `untrusted` is set by "Load anyway" and cleared by _any_ mutating
    user action. The critic's stricter framing — that share-on-bypass mints
    a "valid" URL — is true and acknowledged in §6.3: the practical defense
    is the persistent banner. A determined user can still re-share by

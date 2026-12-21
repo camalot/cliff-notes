@@ -2,146 +2,523 @@
   "$schema": "https://cliff-notes.dev/schemas/tera-builtins.schema.json",
   "docs": "https://keats.github.io/tera/docs/#built-ins",
   "tags": [
-    { "name": "if",       "signature": "{% if expr %}…{% elif expr %}…{% else %}…{% endif %}", "description": "Conditional rendering. Supports `elif` and `else`.", "url": "https://keats.github.io/tera/docs/#if" },
-    { "name": "elif",     "signature": "{% elif expr %}",                                       "description": "Branch of an `if` statement.", "url": "https://keats.github.io/tera/docs/#if" },
-    { "name": "else",     "signature": "{% else %}",                                            "description": "Fallback branch of an `if` or `for` statement.", "url": "https://keats.github.io/tera/docs/#if" },
-    { "name": "endif",    "signature": "{% endif %}",                                           "description": "Closes an `if` block.", "url": "https://keats.github.io/tera/docs/#if" },
-    { "name": "for",      "signature": "{% for x in iterable %}…{% else %}…{% endfor %}",       "description": "Iterate over an array or map. The `else` branch runs when the iterable is empty. Inside the loop, `loop.index`, `loop.index0`, `loop.first`, `loop.last` are available.", "url": "https://keats.github.io/tera/docs/#for" },
-    { "name": "endfor",   "signature": "{% endfor %}",                                          "description": "Closes a `for` block.", "url": "https://keats.github.io/tera/docs/#for" },
-    { "name": "break",    "signature": "{% break %}",                                           "description": "Exit the nearest enclosing `for` loop.", "url": "https://keats.github.io/tera/docs/#for" },
-    { "name": "continue", "signature": "{% continue %}",                                        "description": "Skip to the next iteration of the nearest enclosing `for` loop.", "url": "https://keats.github.io/tera/docs/#for" },
-    { "name": "set",      "signature": "{% set name = expr %}",                                 "description": "Bind a value to a name in the current scope.", "url": "https://keats.github.io/tera/docs/#assignments" },
-    { "name": "set_global", "signature": "{% set_global name = expr %}",                        "description": "Bind a value at the template's global scope (usable inside loops and macros).", "url": "https://keats.github.io/tera/docs/#assignments" },
-    { "name": "block",    "signature": "{% block name %}…{% endblock %}",                       "description": "Declare a named block that child templates can override.", "url": "https://keats.github.io/tera/docs/#inheritance" },
-    { "name": "endblock", "signature": "{% endblock %}",                                        "description": "Closes a `block`. The block name may be repeated for clarity.", "url": "https://keats.github.io/tera/docs/#inheritance" },
-    { "name": "extends",  "signature": "{% extends \"parent.tera\" %}",                         "description": "Declare this template inherits from a parent template.", "url": "https://keats.github.io/tera/docs/#inheritance" },
-    { "name": "include",  "signature": "{% include \"other.tera\" %}",                          "description": "Render another template inline at this position.", "url": "https://keats.github.io/tera/docs/#include" },
-    { "name": "import",   "signature": "{% import \"macros.tera\" as m %}",                     "description": "Import macros from another template under a namespace.", "url": "https://keats.github.io/tera/docs/#macros" },
-    { "name": "macro",    "signature": "{% macro name(arg1, arg2=default) %}…{% endmacro %}",   "description": "Define a reusable macro. Call as `{{ self::name() }}` or via namespace after `import`.", "url": "https://keats.github.io/tera/docs/#macros" },
-    { "name": "endmacro", "signature": "{% endmacro %}",                                        "description": "Closes a `macro` definition.", "url": "https://keats.github.io/tera/docs/#macros" },
-    { "name": "filter",   "signature": "{% filter name %}…{% endfilter %}",                     "description": "Apply a filter to a block of rendered content.", "url": "https://keats.github.io/tera/docs/#filter-tag" },
-    { "name": "endfilter","signature": "{% endfilter %}",                                       "description": "Closes a `filter` block.", "url": "https://keats.github.io/tera/docs/#filter-tag" },
-    { "name": "raw",      "signature": "{% raw %}…{% endraw %}",                                "description": "Disable template parsing inside the block. Useful for emitting literal `{{` / `{%`.", "url": "https://keats.github.io/tera/docs/#raw" },
-    { "name": "endraw",   "signature": "{% endraw %}",                                          "description": "Closes a `raw` block.", "url": "https://keats.github.io/tera/docs/#raw" }
+    {
+      "name": "if",
+      "signature": "{% if expr %}…{% elif expr %}…{% else %}…{% endif %}",
+      "description": "Conditional rendering. Supports `elif` and `else`.",
+      "url": "https://keats.github.io/tera/docs/#if"
+    },
+    {
+      "name": "elif",
+      "signature": "{% elif expr %}",
+      "description": "Branch of an `if` statement.",
+      "url": "https://keats.github.io/tera/docs/#if"
+    },
+    {
+      "name": "else",
+      "signature": "{% else %}",
+      "description": "Fallback branch of an `if` or `for` statement.",
+      "url": "https://keats.github.io/tera/docs/#if"
+    },
+    {
+      "name": "endif",
+      "signature": "{% endif %}",
+      "description": "Closes an `if` block.",
+      "url": "https://keats.github.io/tera/docs/#if"
+    },
+    {
+      "name": "for",
+      "signature": "{% for x in iterable %}…{% else %}…{% endfor %}",
+      "description": "Iterate over an array or map. The `else` branch runs when the iterable is empty. Inside the loop, `loop.index`, `loop.index0`, `loop.first`, `loop.last` are available.",
+      "url": "https://keats.github.io/tera/docs/#for"
+    },
+    {
+      "name": "endfor",
+      "signature": "{% endfor %}",
+      "description": "Closes a `for` block.",
+      "url": "https://keats.github.io/tera/docs/#for"
+    },
+    {
+      "name": "break",
+      "signature": "{% break %}",
+      "description": "Exit the nearest enclosing `for` loop.",
+      "url": "https://keats.github.io/tera/docs/#for"
+    },
+    {
+      "name": "continue",
+      "signature": "{% continue %}",
+      "description": "Skip to the next iteration of the nearest enclosing `for` loop.",
+      "url": "https://keats.github.io/tera/docs/#for"
+    },
+    {
+      "name": "set",
+      "signature": "{% set name = expr %}",
+      "description": "Bind a value to a name in the current scope.",
+      "url": "https://keats.github.io/tera/docs/#assignments"
+    },
+    {
+      "name": "set_global",
+      "signature": "{% set_global name = expr %}",
+      "description": "Bind a value at the template's global scope (usable inside loops and macros).",
+      "url": "https://keats.github.io/tera/docs/#assignments"
+    },
+    {
+      "name": "block",
+      "signature": "{% block name %}…{% endblock %}",
+      "description": "Declare a named block that child templates can override.",
+      "url": "https://keats.github.io/tera/docs/#inheritance"
+    },
+    {
+      "name": "endblock",
+      "signature": "{% endblock %}",
+      "description": "Closes a `block`. The block name may be repeated for clarity.",
+      "url": "https://keats.github.io/tera/docs/#inheritance"
+    },
+    {
+      "name": "extends",
+      "signature": "{% extends \"parent.tera\" %}",
+      "description": "Declare this template inherits from a parent template.",
+      "url": "https://keats.github.io/tera/docs/#inheritance"
+    },
+    {
+      "name": "include",
+      "signature": "{% include \"other.tera\" %}",
+      "description": "Render another template inline at this position.",
+      "url": "https://keats.github.io/tera/docs/#include"
+    },
+    {
+      "name": "import",
+      "signature": "{% import \"macros.tera\" as m %}",
+      "description": "Import macros from another template under a namespace.",
+      "url": "https://keats.github.io/tera/docs/#macros"
+    },
+    {
+      "name": "macro",
+      "signature": "{% macro name(arg1, arg2=default) %}…{% endmacro %}",
+      "description": "Define a reusable macro. Call as `{{ self::name() }}` or via namespace after `import`.",
+      "url": "https://keats.github.io/tera/docs/#macros"
+    },
+    {
+      "name": "endmacro",
+      "signature": "{% endmacro %}",
+      "description": "Closes a `macro` definition.",
+      "url": "https://keats.github.io/tera/docs/#macros"
+    },
+    {
+      "name": "filter",
+      "signature": "{% filter name %}…{% endfilter %}",
+      "description": "Apply a filter to a block of rendered content.",
+      "url": "https://keats.github.io/tera/docs/#filter-tag"
+    },
+    {
+      "name": "endfilter",
+      "signature": "{% endfilter %}",
+      "description": "Closes a `filter` block.",
+      "url": "https://keats.github.io/tera/docs/#filter-tag"
+    },
+    {
+      "name": "raw",
+      "signature": "{% raw %}…{% endraw %}",
+      "description": "Disable template parsing inside the block. Useful for emitting literal `{{` / `{%`.",
+      "url": "https://keats.github.io/tera/docs/#raw"
+    },
+    {
+      "name": "endraw",
+      "signature": "{% endraw %}",
+      "description": "Closes a `raw` block.",
+      "url": "https://keats.github.io/tera/docs/#raw"
+    }
   ],
   "filters": [
-    { "name": "lower",       "description": "Convert a string to lowercase.",                                    "params": [], "example": "{{ \"FOO\" | lower }} → \"foo\"" },
-    { "name": "upper",       "description": "Convert a string to uppercase.",                                    "params": [], "example": "{{ \"foo\" | upper }} → \"FOO\"" },
-    { "name": "capitalize",  "description": "Uppercase the first character; lowercase the rest.",                "params": [], "example": "{{ \"foo bar\" | capitalize }} → \"Foo bar\"" },
-    { "name": "title",       "description": "Capitalize the first letter of every word.",                        "params": [], "example": "{{ \"foo bar\" | title }} → \"Foo Bar\"" },
-    { "name": "upper_first", "description": "Uppercase the first character only. (Available in git-cliff Tera context.)", "params": [] },
-    { "name": "lower_first", "description": "Lowercase the first character only.",                               "params": [] },
-    { "name": "trim",        "description": "Remove leading and trailing whitespace.",                           "params": [] },
-    { "name": "trim_start",  "description": "Remove leading whitespace.",                                        "params": [] },
-    { "name": "trim_end",    "description": "Remove trailing whitespace.",                                       "params": [] },
-    { "name": "trim_start_matches", "description": "Remove the given prefix repeatedly from the start.",         "params": [{ "name": "pat", "type": "string", "required": true }] },
-    { "name": "trim_end_matches",   "description": "Remove the given suffix repeatedly from the end.",           "params": [{ "name": "pat", "type": "string", "required": true }] },
-    { "name": "trim_lines",  "description": "Trim whitespace from every line in a string.",                      "params": [] },
-    { "name": "truncate",    "description": "Truncate a string to `length` characters, appending `end` when truncated.", "params": [
-      { "name": "length", "type": "integer", "default": "255" },
-      { "name": "end",    "type": "string",  "default": "\"…\"" }
-    ] },
-    { "name": "replace",     "description": "Replace all occurrences of `from` with `to`.",                      "params": [
-      { "name": "from", "type": "string", "required": true },
-      { "name": "to",   "type": "string", "required": true }
-    ] },
-    { "name": "striptags",   "description": "Strip HTML/XML tags from a string.",                                "params": [] },
-    { "name": "linebreaksbr","description": "Convert newlines into `<br>` tags.",                                "params": [] },
-    { "name": "indent",      "description": "Indent each line with `prefix`. Set `first=true` to also indent the first line.", "params": [
-      { "name": "prefix", "type": "string",  "default": "\"  \"" },
-      { "name": "first",  "type": "boolean", "default": "false" }
-    ] },
-    { "name": "spaceless",   "description": "Remove whitespace between HTML tags.",                              "params": [] },
-    { "name": "urlencode",   "description": "Percent-encode a string for use in a URL.",                         "params": [] },
-    { "name": "urlencode_strict","description": "Percent-encode a string, also encoding `/`.",                   "params": [] },
-    { "name": "escape",      "description": "HTML-escape a string (`&` → `&amp;`, etc.). Aliased as `e`.",       "params": [] },
-    { "name": "escape_xml",  "description": "XML-escape a string.",                                              "params": [] },
-    { "name": "safe",        "description": "Mark a value as safe so the autoescaper won't escape it.",          "params": [] },
-    { "name": "json_encode", "description": "Serialize a value as JSON. Aliased as `as_json`.",                  "params": [{ "name": "pretty", "type": "boolean", "default": "false" }] },
-    { "name": "as_str",      "description": "Coerce a value to its string representation.",                      "params": [] },
-    { "name": "int",         "description": "Parse a value as an integer.",                                      "params": [
-      { "name": "default", "type": "integer", "default": "0" },
-      { "name": "base",    "type": "integer", "default": "10" }
-    ] },
-    { "name": "float",       "description": "Parse a value as a float.",                                         "params": [{ "name": "default", "type": "float", "default": "0.0" }] },
-    { "name": "round",       "description": "Round a number. `method` is `common`, `ceil`, or `floor`.",         "params": [
-      { "name": "method",    "type": "string",  "default": "\"common\"" },
-      { "name": "precision", "type": "integer", "default": "0" }
-    ] },
-    { "name": "abs",         "description": "Absolute value of a number.",                                       "params": [] },
-    { "name": "filesizeformat","description": "Format a byte count as a human-readable size (e.g. `1.2 KB`).",   "params": [] },
-    { "name": "date",        "description": "Format a unix timestamp or RFC3339 string as a date.",              "params": [
-      { "name": "format",   "type": "string", "default": "\"%Y-%m-%d\"" },
-      { "name": "timezone", "type": "string", "default": "\"UTC\"" },
-      { "name": "locale",   "type": "string", "default": "\"en_US\"" }
-    ] },
-    { "name": "length",      "description": "Length of a string, array, or map.",                                "params": [] },
-    { "name": "reverse",     "description": "Reverse a string or array.",                                        "params": [] },
-    { "name": "sort",        "description": "Sort an array. Use `attribute` to sort an array of objects by a field.", "params": [{ "name": "attribute", "type": "string" }] },
-    { "name": "unique",      "description": "Deduplicate an array.",                                             "params": [
-      { "name": "attribute",      "type": "string" },
-      { "name": "case_sensitive", "type": "boolean", "default": "false" }
-    ] },
-    { "name": "slice",       "description": "Take a sub-slice of a string or array.",                            "params": [
-      { "name": "start", "type": "integer", "default": "0" },
-      { "name": "end",   "type": "integer", "default": "0" }
-    ] },
-    { "name": "first",       "description": "First element of an array (or `null` if empty).",                   "params": [] },
-    { "name": "last",        "description": "Last element of an array (or `null` if empty).",                    "params": [] },
-    { "name": "nth",         "description": "Get the `n`-th element of an array (0-indexed).",                   "params": [{ "name": "n", "type": "integer", "default": "0" }] },
-    { "name": "join",        "description": "Join an array of strings into a single string.",                    "params": [{ "name": "sep", "type": "string", "default": "\"\"" }] },
-    { "name": "concat",      "description": "Concatenate arrays together.",                                      "params": [{ "name": "with", "type": "any", "required": true }] },
-    { "name": "default",     "description": "Fall back to `value` if the input is missing, null, or empty.",     "params": [{ "name": "value", "type": "any", "required": true }] },
-    { "name": "map",         "description": "Extract one attribute from each item in an array of objects.",      "params": [{ "name": "attribute", "type": "string", "required": true }] },
-    { "name": "filter",      "description": "Keep only items in an array whose `attribute` equals `value`. Pair with `is matching(...)` for regex.", "params": [
-      { "name": "attribute", "type": "string", "required": true },
-      { "name": "value",     "type": "any",    "required": true }
-    ] },
-    { "name": "group_by",    "description": "Group an array of objects into a map keyed by `attribute`.",        "params": [{ "name": "attribute", "type": "string", "required": true }] },
-    { "name": "split",       "description": "Split a string into an array on the given pattern.",                "params": [{ "name": "pat", "type": "string", "required": true }] },
-    { "name": "wordcount",   "description": "Count whitespace-separated words in a string.",                     "params": [] },
-    { "name": "pluralize",   "description": "Return `singular` if the value is 1, otherwise `plural`. Useful for noun agreement.", "params": [
-      { "name": "singular", "type": "string", "default": "\"\"" },
-      { "name": "plural",   "type": "string", "default": "\"s\"" }
-    ] },
-    { "name": "get",         "description": "Index into a map or object by key.",                                "params": [
-      { "name": "key",     "type": "string", "required": true },
-      { "name": "default", "type": "any" }
-    ] },
-    { "name": "get_random",  "description": "Pick a random element from an array.",                              "params": [] }
+    {
+      "name": "lower",
+      "description": "Convert a string to lowercase.",
+      "params": [],
+      "example": "{{ \"FOO\" | lower }} → \"foo\""
+    },
+    {
+      "name": "upper",
+      "description": "Convert a string to uppercase.",
+      "params": [],
+      "example": "{{ \"foo\" | upper }} → \"FOO\""
+    },
+    {
+      "name": "capitalize",
+      "description": "Uppercase the first character; lowercase the rest.",
+      "params": [],
+      "example": "{{ \"foo bar\" | capitalize }} → \"Foo bar\""
+    },
+    {
+      "name": "title",
+      "description": "Capitalize the first letter of every word.",
+      "params": [],
+      "example": "{{ \"foo bar\" | title }} → \"Foo Bar\""
+    },
+    {
+      "name": "upper_first",
+      "description": "Uppercase the first character only. (Available in git-cliff Tera context.)",
+      "params": []
+    },
+    {
+      "name": "lower_first",
+      "description": "Lowercase the first character only.",
+      "params": []
+    },
+    {
+      "name": "trim",
+      "description": "Remove leading and trailing whitespace.",
+      "params": []
+    },
+    {
+      "name": "trim_start",
+      "description": "Remove leading whitespace.",
+      "params": []
+    },
+    {
+      "name": "trim_end",
+      "description": "Remove trailing whitespace.",
+      "params": []
+    },
+    {
+      "name": "trim_start_matches",
+      "description": "Remove the given prefix repeatedly from the start.",
+      "params": [{ "name": "pat", "type": "string", "required": true }]
+    },
+    {
+      "name": "trim_end_matches",
+      "description": "Remove the given suffix repeatedly from the end.",
+      "params": [{ "name": "pat", "type": "string", "required": true }]
+    },
+    {
+      "name": "trim_lines",
+      "description": "Trim whitespace from every line in a string.",
+      "params": []
+    },
+    {
+      "name": "truncate",
+      "description": "Truncate a string to `length` characters, appending `end` when truncated.",
+      "params": [
+        { "name": "length", "type": "integer", "default": "255" },
+        { "name": "end", "type": "string", "default": "\"…\"" }
+      ]
+    },
+    {
+      "name": "replace",
+      "description": "Replace all occurrences of `from` with `to`.",
+      "params": [
+        { "name": "from", "type": "string", "required": true },
+        { "name": "to", "type": "string", "required": true }
+      ]
+    },
+    {
+      "name": "striptags",
+      "description": "Strip HTML/XML tags from a string.",
+      "params": []
+    },
+    {
+      "name": "linebreaksbr",
+      "description": "Convert newlines into `<br>` tags.",
+      "params": []
+    },
+    {
+      "name": "indent",
+      "description": "Indent each line with `prefix`. Set `first=true` to also indent the first line.",
+      "params": [
+        { "name": "prefix", "type": "string", "default": "\"  \"" },
+        { "name": "first", "type": "boolean", "default": "false" }
+      ]
+    },
+    {
+      "name": "spaceless",
+      "description": "Remove whitespace between HTML tags.",
+      "params": []
+    },
+    {
+      "name": "urlencode",
+      "description": "Percent-encode a string for use in a URL.",
+      "params": []
+    },
+    {
+      "name": "urlencode_strict",
+      "description": "Percent-encode a string, also encoding `/`.",
+      "params": []
+    },
+    {
+      "name": "escape",
+      "description": "HTML-escape a string (`&` → `&amp;`, etc.). Aliased as `e`.",
+      "params": []
+    },
+    {
+      "name": "escape_xml",
+      "description": "XML-escape a string.",
+      "params": []
+    },
+    {
+      "name": "safe",
+      "description": "Mark a value as safe so the autoescaper won't escape it.",
+      "params": []
+    },
+    {
+      "name": "json_encode",
+      "description": "Serialize a value as JSON. Aliased as `as_json`.",
+      "params": [{ "name": "pretty", "type": "boolean", "default": "false" }]
+    },
+    {
+      "name": "as_str",
+      "description": "Coerce a value to its string representation.",
+      "params": []
+    },
+    {
+      "name": "int",
+      "description": "Parse a value as an integer.",
+      "params": [
+        { "name": "default", "type": "integer", "default": "0" },
+        { "name": "base", "type": "integer", "default": "10" }
+      ]
+    },
+    {
+      "name": "float",
+      "description": "Parse a value as a float.",
+      "params": [{ "name": "default", "type": "float", "default": "0.0" }]
+    },
+    {
+      "name": "round",
+      "description": "Round a number. `method` is `common`, `ceil`, or `floor`.",
+      "params": [
+        { "name": "method", "type": "string", "default": "\"common\"" },
+        { "name": "precision", "type": "integer", "default": "0" }
+      ]
+    },
+    {
+      "name": "abs",
+      "description": "Absolute value of a number.",
+      "params": []
+    },
+    {
+      "name": "filesizeformat",
+      "description": "Format a byte count as a human-readable size (e.g. `1.2 KB`).",
+      "params": []
+    },
+    {
+      "name": "date",
+      "description": "Format a unix timestamp or RFC3339 string as a date.",
+      "params": [
+        { "name": "format", "type": "string", "default": "\"%Y-%m-%d\"" },
+        { "name": "timezone", "type": "string", "default": "\"UTC\"" },
+        { "name": "locale", "type": "string", "default": "\"en_US\"" }
+      ]
+    },
+    {
+      "name": "length",
+      "description": "Length of a string, array, or map.",
+      "params": []
+    },
+    {
+      "name": "reverse",
+      "description": "Reverse a string or array.",
+      "params": []
+    },
+    {
+      "name": "sort",
+      "description": "Sort an array. Use `attribute` to sort an array of objects by a field.",
+      "params": [{ "name": "attribute", "type": "string" }]
+    },
+    {
+      "name": "unique",
+      "description": "Deduplicate an array.",
+      "params": [
+        { "name": "attribute", "type": "string" },
+        { "name": "case_sensitive", "type": "boolean", "default": "false" }
+      ]
+    },
+    {
+      "name": "slice",
+      "description": "Take a sub-slice of a string or array.",
+      "params": [
+        { "name": "start", "type": "integer", "default": "0" },
+        { "name": "end", "type": "integer", "default": "0" }
+      ]
+    },
+    {
+      "name": "first",
+      "description": "First element of an array (or `null` if empty).",
+      "params": []
+    },
+    {
+      "name": "last",
+      "description": "Last element of an array (or `null` if empty).",
+      "params": []
+    },
+    {
+      "name": "nth",
+      "description": "Get the `n`-th element of an array (0-indexed).",
+      "params": [{ "name": "n", "type": "integer", "default": "0" }]
+    },
+    {
+      "name": "join",
+      "description": "Join an array of strings into a single string.",
+      "params": [{ "name": "sep", "type": "string", "default": "\"\"" }]
+    },
+    {
+      "name": "concat",
+      "description": "Concatenate arrays together.",
+      "params": [{ "name": "with", "type": "any", "required": true }]
+    },
+    {
+      "name": "default",
+      "description": "Fall back to `value` if the input is missing, null, or empty.",
+      "params": [{ "name": "value", "type": "any", "required": true }]
+    },
+    {
+      "name": "map",
+      "description": "Extract one attribute from each item in an array of objects.",
+      "params": [{ "name": "attribute", "type": "string", "required": true }]
+    },
+    {
+      "name": "filter",
+      "description": "Keep only items in an array whose `attribute` equals `value`. Pair with `is matching(...)` for regex.",
+      "params": [
+        { "name": "attribute", "type": "string", "required": true },
+        { "name": "value", "type": "any", "required": true }
+      ]
+    },
+    {
+      "name": "group_by",
+      "description": "Group an array of objects into a map keyed by `attribute`.",
+      "params": [{ "name": "attribute", "type": "string", "required": true }]
+    },
+    {
+      "name": "split",
+      "description": "Split a string into an array on the given pattern.",
+      "params": [{ "name": "pat", "type": "string", "required": true }]
+    },
+    {
+      "name": "wordcount",
+      "description": "Count whitespace-separated words in a string.",
+      "params": []
+    },
+    {
+      "name": "pluralize",
+      "description": "Return `singular` if the value is 1, otherwise `plural`. Useful for noun agreement.",
+      "params": [
+        { "name": "singular", "type": "string", "default": "\"\"" },
+        { "name": "plural", "type": "string", "default": "\"s\"" }
+      ]
+    },
+    {
+      "name": "get",
+      "description": "Index into a map or object by key.",
+      "params": [
+        { "name": "key", "type": "string", "required": true },
+        { "name": "default", "type": "any" }
+      ]
+    },
+    {
+      "name": "get_random",
+      "description": "Pick a random element from an array.",
+      "params": []
+    }
   ],
   "functions": [
-    { "name": "range",      "description": "Create a numeric range (array of integers).",                        "params": [
-      { "name": "start",   "type": "integer", "default": "0" },
-      { "name": "end",     "type": "integer", "required": true },
-      { "name": "step_by", "type": "integer", "default": "1" }
-    ] },
-    { "name": "now",        "description": "Current time. Returns RFC3339 by default; `timestamp=true` returns a unix timestamp.", "params": [
-      { "name": "timestamp", "type": "boolean", "default": "false" },
-      { "name": "utc",       "type": "boolean", "default": "false" }
-    ] },
-    { "name": "throw",      "description": "Abort rendering with an error.",                                     "params": [{ "name": "message", "type": "string", "required": true }] },
-    { "name": "get_random", "description": "Random integer in `[start, end)`.",                                  "params": [
-      { "name": "start", "type": "integer", "default": "0" },
-      { "name": "end",   "type": "integer", "required": true }
-    ] },
-    { "name": "get_env",    "description": "Read an environment variable.",                                      "params": [
-      { "name": "name",    "type": "string", "required": true },
-      { "name": "default", "type": "string" }
-    ] }
+    {
+      "name": "range",
+      "description": "Create a numeric range (array of integers).",
+      "params": [
+        { "name": "start", "type": "integer", "default": "0" },
+        { "name": "end", "type": "integer", "required": true },
+        { "name": "step_by", "type": "integer", "default": "1" }
+      ]
+    },
+    {
+      "name": "now",
+      "description": "Current time. Returns RFC3339 by default; `timestamp=true` returns a unix timestamp.",
+      "params": [
+        { "name": "timestamp", "type": "boolean", "default": "false" },
+        { "name": "utc", "type": "boolean", "default": "false" }
+      ]
+    },
+    {
+      "name": "throw",
+      "description": "Abort rendering with an error.",
+      "params": [{ "name": "message", "type": "string", "required": true }]
+    },
+    {
+      "name": "get_random",
+      "description": "Random integer in `[start, end)`.",
+      "params": [
+        { "name": "start", "type": "integer", "default": "0" },
+        { "name": "end", "type": "integer", "required": true }
+      ]
+    },
+    {
+      "name": "get_env",
+      "description": "Read an environment variable.",
+      "params": [
+        { "name": "name", "type": "string", "required": true },
+        { "name": "default", "type": "string" }
+      ]
+    }
   ],
   "tests": [
-    { "name": "defined",     "description": "True if `x` is bound in the current scope.",                        "params": [] },
-    { "name": "undefined",   "description": "True if `x` is not bound (or is null).",                            "params": [] },
-    { "name": "string",      "description": "True if `x` is a string.",                                          "params": [] },
-    { "name": "number",      "description": "True if `x` is a number.",                                          "params": [] },
-    { "name": "iterable",    "description": "True if `x` is an array or map.",                                   "params": [] },
-    { "name": "odd",         "description": "True if `x` is an odd integer.",                                    "params": [] },
-    { "name": "even",        "description": "True if `x` is an even integer.",                                   "params": [] },
-    { "name": "divisibleby", "description": "True if `x` is divisible by `n`.",                                  "params": [{ "name": "n", "type": "integer", "required": true }] },
-    { "name": "matching",    "description": "True if `x` matches the given regex.",                              "params": [{ "name": "pattern", "type": "string", "required": true }] },
-    { "name": "containing",  "description": "True if `x` contains the given substring (string) or value (array).", "params": [{ "name": "value", "type": "any", "required": true }] },
-    { "name": "starting_with","description":"True if a string starts with the given prefix.",                    "params": [{ "name": "value", "type": "string", "required": true }] },
-    { "name": "ending_with", "description": "True if a string ends with the given suffix.",                      "params": [{ "name": "value", "type": "string", "required": true }] }
+    {
+      "name": "defined",
+      "description": "True if `x` is bound in the current scope.",
+      "params": []
+    },
+    {
+      "name": "undefined",
+      "description": "True if `x` is not bound (or is null).",
+      "params": []
+    },
+    {
+      "name": "string",
+      "description": "True if `x` is a string.",
+      "params": []
+    },
+    {
+      "name": "number",
+      "description": "True if `x` is a number.",
+      "params": []
+    },
+    {
+      "name": "iterable",
+      "description": "True if `x` is an array or map.",
+      "params": []
+    },
+    {
+      "name": "odd",
+      "description": "True if `x` is an odd integer.",
+      "params": []
+    },
+    {
+      "name": "even",
+      "description": "True if `x` is an even integer.",
+      "params": []
+    },
+    {
+      "name": "divisibleby",
+      "description": "True if `x` is divisible by `n`.",
+      "params": [{ "name": "n", "type": "integer", "required": true }]
+    },
+    {
+      "name": "matching",
+      "description": "True if `x` matches the given regex.",
+      "params": [{ "name": "pattern", "type": "string", "required": true }]
+    },
+    {
+      "name": "containing",
+      "description": "True if `x` contains the given substring (string) or value (array).",
+      "params": [{ "name": "value", "type": "any", "required": true }]
+    },
+    {
+      "name": "starting_with",
+      "description": "True if a string starts with the given prefix.",
+      "params": [{ "name": "value", "type": "string", "required": true }]
+    },
+    {
+      "name": "ending_with",
+      "description": "True if a string ends with the given suffix.",
+      "params": [{ "name": "value", "type": "string", "required": true }]
+    }
   ]
 }

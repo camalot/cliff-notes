@@ -101,5 +101,11 @@
   "regex_fields": ["pattern", "message", "tag_pattern"],
   "replace_template_fields": ["replace", "href"],
   "remote_secret_keys": ["token"],
-  "remote_subsections": ["github", "gitlab", "gitea", "bitbucket", "azure_devops"]
+  "remote_subsections": [
+    "github",
+    "gitlab",
+    "gitea",
+    "bitbucket",
+    "azure_devops"
+  ]
 }

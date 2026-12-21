@@ -1,4 +1,4 @@
-import type { Commit, RemoteKind } from "@cliff-notes/shared";
+import type { Commit, RemoteKind } from '@cliff-notes/shared'
 
 /**
  * UI-side tag: same as a shared Tag, plus an `afterIndex` indicating which
@@ -7,12 +7,12 @@ import type { Commit, RemoteKind } from "@cliff-notes/shared";
  * loaded commit) and will be rendered as an empty release group.
  */
 export interface UiTag {
-  name: string;
+  name: string
   /** Index into the commits array. -1 if dangling. */
-  afterIndex: number;
-  commitId?: string;
-  timestamp?: number;
-  message?: string;
+  afterIndex: number
+  commitId?: string
+  timestamp?: number
+  message?: string
 }
 
 /**
@@ -21,13 +21,13 @@ export interface UiTag {
  * removing it from the editor list.
  */
 export interface UiCommit extends Commit {
-  ignored?: boolean;
+  ignored?: boolean
 }
 
 export interface AppOutput {
-  markdown: string;
-  warnings: string[];
-  mockedRemotes: RemoteKind[];
-  hasDisabledReplaceCommands: boolean;
-  context: string | null;
+  markdown: string
+  warnings: string[]
+  mockedRemotes: RemoteKind[]
+  hasDisabledReplaceCommands: boolean
+  context: string | null
 }

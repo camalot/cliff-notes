@@ -34,7 +34,7 @@ concurrency:
   group: release
   cancel-in-progress: false
 env:
-  ACT: ""
+  ACT: ''
   NODE_VERSION: '26'
   PACKAGE_OWNER: 'darthminos'
   PACKAGE_NAME: 'cliff-toml-language'
@@ -234,7 +234,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: "Package VSIX"
+      - name: 'Package VSIX'
         id: package-vsix
         uses: ./.github/actions/vsix/package
         with:
@@ -387,7 +387,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: "Publish VSIX"
+      - name: 'Publish VSIX'
         uses: ./.github/actions/vsix/publish
         with:
           token: ${{ github.token }}

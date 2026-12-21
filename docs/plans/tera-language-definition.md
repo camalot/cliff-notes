@@ -8,19 +8,19 @@ A reusable language definition for `cliff.toml` with embedded Tera templates tha
 
 ## Decisions captured from design Q&A
 
-| Decision | Choice |
-|---|---|
-| Language features | Member autocomplete, hover docs, filter/built-in completion, snippets |
-| Schema source | Hand-written JSON Schemas bundled in a shared package |
-| Profile handling | Detect active profiles from cliff.toml content |
-| Packaging | TextMate grammar + completion JSON (VSCode-extension-style contribution) |
-| Package location | New workspace package `packages/cliff-tera-lang/` |
-| Tokenizer | Replace Monarch with TextMate now |
-| Profile detection rules | Table presence in cliff.toml (`[remote.github]` etc.) |
-| Delivery | Plan first, then build in a single PR with phased commits |
-| Package name | `@cliff-notes/tera-lang` |
-| Custom schema extensions | Allowed (`x-tera-example`, `x-tera-source`) |
-| Bundle budget | ~150 KB additional WASM is acceptable |
+| Decision                 | Choice                                                                   |
+| ------------------------ | ------------------------------------------------------------------------ |
+| Language features        | Member autocomplete, hover docs, filter/built-in completion, snippets    |
+| Schema source            | Hand-written JSON Schemas bundled in a shared package                    |
+| Profile handling         | Detect active profiles from cliff.toml content                           |
+| Packaging                | TextMate grammar + completion JSON (VSCode-extension-style contribution) |
+| Package location         | New workspace package `packages/cliff-tera-lang/`                        |
+| Tokenizer                | Replace Monarch with TextMate now                                        |
+| Profile detection rules  | Table presence in cliff.toml (`[remote.github]` etc.)                    |
+| Delivery                 | Plan first, then build in a single PR with phased commits                |
+| Package name             | `@cliff-notes/tera-lang`                                                 |
+| Custom schema extensions | Allowed (`x-tera-example`, `x-tera-source`)                              |
+| Bundle budget            | ~150 KB additional WASM is acceptable                                    |
 
 ## New workspace package: `packages/cliff-tera-lang/`
 
@@ -70,15 +70,15 @@ Profiles compose via `allOf: [ { $ref: "base" }, { $ref: "github" } ]` at resolv
 
 `profile-detect.ts` reads cliff.toml text (no AST needed — line-regex on `[remote.<x>]` table headers is enough):
 
-| TOML signal | Profile activated |
-|---|---|
-| (always) | `base`, `conventional` |
-| `[remote.github]` | `github` |
-| `[remote.gitlab]` | `gitlab` |
-| `[remote.gitea]` | `gitea` |
-| `[remote.bitbucket]` | `bitbucket` |
-| `[remote.azure_devops]` or `[remote.azuredevops]` | `azure_devops` |
-| `recurse_submodules = true` under `[git]` | `submodule` |
+| TOML signal                                       | Profile activated      |
+| ------------------------------------------------- | ---------------------- |
+| (always)                                          | `base`, `conventional` |
+| `[remote.github]`                                 | `github`               |
+| `[remote.gitlab]`                                 | `gitlab`               |
+| `[remote.gitea]`                                  | `gitea`                |
+| `[remote.bitbucket]`                              | `bitbucket`            |
+| `[remote.azure_devops]` or `[remote.azuredevops]` | `azure_devops`         |
+| `recurse_submodules = true` under `[git]`         | `submodule`            |
 
 Re-run on every edit (debounced ~150ms). Cache the in-memory profile set on the Monaco model; invalidate when the model contents change.
 
@@ -125,10 +125,10 @@ Each entry: `{ name, signature, description, example, url }`.
 
 We use two non-standard keywords (allowed by JSON Schema spec via the `x-` convention):
 
-| Keyword | Purpose | Example |
-|---|---|---|
-| `x-tera-example` | Short example string shown in hover docs | `"feat: add foo"` |
-| `x-tera-source` | Profile this field originates from, used to annotate completion items | `"github"` |
+| Keyword          | Purpose                                                               | Example           |
+| ---------------- | --------------------------------------------------------------------- | ----------------- |
+| `x-tera-example` | Short example string shown in hover docs                              | `"feat: add foo"` |
+| `x-tera-source`  | Profile this field originates from, used to annotate completion items | `"github"`        |
 
 ## Verification
 

@@ -11,7 +11,7 @@ inputs:
     required: false
     default: 'true'
 runs:
-  using: "composite"
+  using: 'composite'
   steps:
     - name: Prepare Super-Linter log directory
       shell: bash

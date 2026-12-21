@@ -18,39 +18,39 @@ This lets Save/Load modals be developed and tested independently.
 ```ts
 // apps/web/src/components/GistExplorer.tsx
 
-import type { GistProject, GistPlayground } from "../lib/gist-format";
+import type { GistProject, GistPlayground } from '../lib/gist-format'
 
-export type GistExplorerMode = "open" | "save";
+export type GistExplorerMode = 'open' | 'save'
 
 export interface GistExplorerProps {
-  mode: GistExplorerMode;
+  mode: GistExplorerMode
 
-  projects: GistProject[];
-  loading: boolean;
-  error: string | null;
+  projects: GistProject[]
+  loading: boolean
+  error: string | null
 
-  onRefresh: () => void;
+  onRefresh: () => void
 
   // ── open mode ────────────────────────────────────────────────
   /** Currently selected playground filename (open mode only). */
-  selectedFilename?: string | null;
-  onSelectPlayground?: (playground: GistPlayground) => void;
+  selectedFilename?: string | null
+  onSelectPlayground?: (playground: GistPlayground) => void
 
   // ── save mode ────────────────────────────────────────────────
   /** ID of the selected project to save into (save mode only). */
-  selectedProjectId?: string | null;
-  onSelectProject?: (projectId: string) => void;
+  selectedProjectId?: string | null
+  onSelectProject?: (projectId: string) => void
 
   /** Existing playground to overwrite (save mode, optional). */
-  selectedPlaygroundId?: string | null;
-  onSelectExistingPlayground?: (playground: GistPlayground | null) => void;
+  selectedPlaygroundId?: string | null
+  onSelectExistingPlayground?: (playground: GistPlayground | null) => void
 
   /** Callback to add a new project. Receives the desired name. */
-  onCreateProject?: (name: string) => void;
+  onCreateProject?: (name: string) => void
 
   /** Controlled filename for save mode. */
-  fileName?: string;
-  onFileNameChange?: (name: string) => void;
+  fileName?: string
+  onFileNameChange?: (name: string) => void
 }
 ```
 
@@ -58,25 +58,27 @@ export interface GistExplorerProps {
 
 ```tsx
 export function GistExplorer(props: GistExplorerProps) {
-  const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
-  const [newProjectName, setNewProjectName] = useState("");
-  const [showNewProjectInput, setShowNewProjectInput] = useState(false);
+  const [expandedProjects, setExpandedProjects] = useState<Set<string>>(
+    new Set()
+  )
+  const [newProjectName, setNewProjectName] = useState('')
+  const [showNewProjectInput, setShowNewProjectInput] = useState(false)
 
   function toggleProject(id: string) {
-    setExpandedProjects((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    setExpandedProjects(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   }
 
   // Auto-expand the selected project
   useEffect(() => {
     if (props.selectedProjectId) {
-      setExpandedProjects((prev) => new Set([...prev, props.selectedProjectId!]));
+      setExpandedProjects(prev => new Set([...prev, props.selectedProjectId!]))
     }
-  }, [props.selectedProjectId]);
+  }, [props.selectedProjectId])
 
   if (props.loading) {
     return (
@@ -84,7 +86,7 @@ export function GistExplorer(props: GistExplorerProps) {
         <ProgressBar />
         <span className="ml-2">Loading Gist…</span>
       </div>
-    );
+    )
   }
 
   if (props.error) {
@@ -95,7 +97,7 @@ export function GistExplorer(props: GistExplorerProps) {
           Retry
         </Button>
       </div>
-    );
+    )
   }
 
   return (
@@ -105,7 +107,7 @@ export function GistExplorer(props: GistExplorerProps) {
         {props.projects.length === 0 && (
           <p className="text-muted-foreground text-xs p-2">No projects yet.</p>
         )}
-        {props.projects.map((project) => (
+        {props.projects.map(project => (
           <ProjectNode
             key={project.id}
             project={project}
@@ -123,7 +125,7 @@ export function GistExplorer(props: GistExplorerProps) {
       </div>
 
       {/* New project input (save mode only) */}
-      {props.mode === "save" && (
+      {props.mode === 'save' && (
         <div className="flex items-center gap-1 mt-1">
           {showNewProjectInput ? (
             <>
@@ -132,16 +134,16 @@ export function GistExplorer(props: GistExplorerProps) {
                 className="flex-1 text-sm border border-border rounded px-2 py-1 bg-background text-foreground"
                 placeholder="Project name…"
                 value={newProjectName}
-                onChange={(e) => setNewProjectName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && newProjectName.trim()) {
-                    props.onCreateProject?.(newProjectName.trim());
-                    setNewProjectName("");
-                    setShowNewProjectInput(false);
+                onChange={e => setNewProjectName(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && newProjectName.trim()) {
+                    props.onCreateProject?.(newProjectName.trim())
+                    setNewProjectName('')
+                    setShowNewProjectInput(false)
                   }
-                  if (e.key === "Escape") {
-                    setShowNewProjectInput(false);
-                    setNewProjectName("");
+                  if (e.key === 'Escape') {
+                    setShowNewProjectInput(false)
+                    setNewProjectName('')
                   }
                 }}
               />
@@ -150,10 +152,10 @@ export function GistExplorer(props: GistExplorerProps) {
                 size="sm"
                 onClick={() => {
                   if (newProjectName.trim()) {
-                    props.onCreateProject?.(newProjectName.trim());
+                    props.onCreateProject?.(newProjectName.trim())
                   }
-                  setShowNewProjectInput(false);
-                  setNewProjectName("");
+                  setShowNewProjectInput(false)
+                  setNewProjectName('')
                 }}
               >
                 Add
@@ -171,18 +173,18 @@ export function GistExplorer(props: GistExplorerProps) {
       )}
 
       {/* Filename input (save mode only) */}
-      {props.mode === "save" && props.selectedProjectId && (
+      {props.mode === 'save' && props.selectedProjectId && (
         <div className="flex flex-col gap-1 mt-2">
           <label className="text-xs text-muted-foreground">File name</label>
           <Input
-            value={props.fileName ?? ""}
-            onChange={(e) => props.onFileNameChange?.(e.target.value)}
+            value={props.fileName ?? ''}
+            onChange={e => props.onFileNameChange?.(e.target.value)}
             placeholder="playground-name.cliff-notes"
           />
         </div>
       )}
     </div>
-  );
+  )
 }
 ```
 
@@ -199,63 +201,66 @@ function ProjectNode({
   selectedFilename,
   onSelectProject,
   onSelectPlayground,
-  onSelectExistingPlayground,
+  onSelectExistingPlayground
 }: {
-  project: GistProject;
-  mode: GistExplorerMode;
-  expanded: boolean;
-  onToggle: () => void;
-  selectedProjectId?: string | null;
-  selectedPlaygroundId?: string | null;
-  selectedFilename?: string | null;
-  onSelectProject?: (id: string) => void;
-  onSelectPlayground?: (pg: GistPlayground) => void;
-  onSelectExistingPlayground?: (pg: GistPlayground | null) => void;
+  project: GistProject
+  mode: GistExplorerMode
+  expanded: boolean
+  onToggle: () => void
+  selectedProjectId?: string | null
+  selectedPlaygroundId?: string | null
+  selectedFilename?: string | null
+  onSelectProject?: (id: string) => void
+  onSelectPlayground?: (pg: GistPlayground) => void
+  onSelectExistingPlayground?: (pg: GistPlayground | null) => void
 }) {
-  const isSelected = mode === "save" && selectedProjectId === project.id;
+  const isSelected = mode === 'save' && selectedProjectId === project.id
 
   return (
     <div>
       <button
         type="button"
         className={cn(
-          "flex items-center gap-1 w-full px-1 py-0.5 rounded text-left hover:bg-accent",
-          isSelected && "bg-accent",
+          'flex items-center gap-1 w-full px-1 py-0.5 rounded text-left hover:bg-accent',
+          isSelected && 'bg-accent'
         )}
         onClick={() => {
-          onToggle();
-          if (mode === "save") {
-            onSelectProject?.(project.id);
+          onToggle()
+          if (mode === 'save') {
+            onSelectProject?.(project.id)
             // Deselect existing playground when switching projects
-            onSelectExistingPlayground?.(null);
+            onSelectExistingPlayground?.(null)
           }
         }}
       >
-        <Icon name={expanded ? "vsc:folder-opened" : "vsc:folder"} className="shrink-0" />
+        <Icon
+          name={expanded ? 'vsc:folder-opened' : 'vsc:folder'}
+          className="shrink-0"
+        />
         <span className="truncate">{project.name}</span>
       </button>
 
       {expanded && (
         <div className="ml-4 flex flex-col">
-          {project.playgrounds.map((pg) => {
+          {project.playgrounds.map(pg => {
             const isSelectedPg =
-              mode === "open"
+              mode === 'open'
                 ? selectedFilename === pg.filename
-                : selectedPlaygroundId === pg.id;
+                : selectedPlaygroundId === pg.id
 
             return (
               <button
                 key={pg.id}
                 type="button"
                 className={cn(
-                  "flex items-center gap-1 w-full px-1 py-0.5 rounded text-left hover:bg-accent",
-                  isSelectedPg && "bg-accent",
+                  'flex items-center gap-1 w-full px-1 py-0.5 rounded text-left hover:bg-accent',
+                  isSelectedPg && 'bg-accent'
                 )}
                 onClick={() => {
-                  if (mode === "open") {
-                    onSelectPlayground?.(pg);
+                  if (mode === 'open') {
+                    onSelectPlayground?.(pg)
                   } else {
-                    onSelectExistingPlayground?.(pg);
+                    onSelectExistingPlayground?.(pg)
                   }
                 }}
               >
@@ -267,12 +272,12 @@ function ProjectNode({
                 />
                 <span className="truncate">{pg.name}</span>
               </button>
-            );
+            )
           })}
         </div>
       )}
     </div>
-  );
+  )
 }
 ```
 
@@ -283,44 +288,44 @@ function ProjectNode({
 Create **`apps/web/src/lib/use-gist-tree.ts`**:
 
 ```ts
-import { useCallback, useEffect, useState } from "react";
-import { api } from "./api";
-import { parseGistTree, type GistProject } from "./gist-format";
-import { getGistPat } from "./gist-config";
+import { useCallback, useEffect, useState } from 'react'
+import { api } from './api'
+import { parseGistTree, type GistProject } from './gist-format'
+import { getGistPat } from './gist-config'
 
 interface UseGistTreeResult {
-  projects: GistProject[];
-  loading: boolean;
-  error: string | null;
-  refresh: () => void;
+  projects: GistProject[]
+  loading: boolean
+  error: string | null
+  refresh: () => void
 }
 
 export function useGistTree(gistId: string | null): UseGistTreeResult {
-  const [projects, setProjects] = useState<GistProject[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [projects, setProjects] = useState<GistProject[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const fetch = useCallback(async () => {
-    if (!gistId) return;
-    setLoading(true);
-    setError(null);
+    if (!gistId) return
+    setLoading(true)
+    setError(null)
     try {
-      const pat = getGistPat();
-      const gist = await api.getGist(gistId, pat);
-      setProjects(parseGistTree(gist.files));
+      const pat = getGistPat()
+      const gist = await api.getGist(gistId, pat)
+      setProjects(parseGistTree(gist.files))
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to load Gist";
-      setError(msg);
+      const msg = err instanceof Error ? err.message : 'Failed to load Gist'
+      setError(msg)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  }, [gistId]);
+  }, [gistId])
 
   useEffect(() => {
-    void fetch();
-  }, [fetch]);
+    void fetch()
+  }, [fetch])
 
-  return { projects, loading, error, refresh: fetch };
+  return { projects, loading, error, refresh: fetch }
 }
 ```
 
@@ -336,24 +341,24 @@ for use in tests.
 // GistExplorer.tsx — updated props
 
 export interface GistExplorerProps {
-  mode: GistExplorerMode;
-  gistId?: string | null;       // if provided, self-fetches via useGistTree
+  mode: GistExplorerMode
+  gistId?: string | null // if provided, self-fetches via useGistTree
 
   // OR pass pre-fetched data (for testing / Storybook)
-  projects?: GistProject[];
-  loading?: boolean;
-  error?: string | null;
-  onRefresh?: () => void;
+  projects?: GistProject[]
+  loading?: boolean
+  error?: string | null
+  onRefresh?: () => void
 
   // ... rest of props unchanged
 }
 
 // Inside GistExplorer:
-const hook = useGistTree(props.gistId ?? null);
-const projects = props.projects ?? hook.projects;
-const loading  = props.loading  ?? hook.loading;
-const error    = props.error    ?? hook.error;
-const refresh  = props.onRefresh ?? hook.refresh;
+const hook = useGistTree(props.gistId ?? null)
+const projects = props.projects ?? hook.projects
+const loading = props.loading ?? hook.loading
+const error = props.error ?? hook.error
+const refresh = props.onRefresh ?? hook.refresh
 ```
 
 ---

@@ -35,11 +35,11 @@ concurrency:
 env:
   PACKAGE_OWNER: 'darthminos'
   PACKAGE_NAME: 'cliff-toml-language'
-  ACT: ""
+  ACT: ''
   # passed to the Docker build as NODE_VERSION; keep in step with .nvmrc and the Dockerfile default
   NODE_VERSION: '26'
-  VS_MARKETPLACE_TOKEN: ""
-  OPEN_VSX_TOKEN: ""
+  VS_MARKETPLACE_TOKEN: ''
+  OPEN_VSX_TOKEN: ''
   GIT_USER_NAME: 'github-actions[bot]'
   GIT_USER_EMAIL: '41898282+github-actions[bot]@users.noreply.github.com'
   GH_TOKEN: ${{ github.token }}
@@ -306,7 +306,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: "Package VSIX"
+      - name: 'Package VSIX'
         uses: ./.github/actions/vsix/package
         id: package-vsix
         with:
@@ -315,7 +315,7 @@ jobs:
           package-owner: ${{ env.PACKAGE_OWNER }}
           package-name: ${{ env.PACKAGE_NAME }}
 
-      - name: "VSIX Package Information"
+      - name: 'VSIX Package Information'
         shell: bash
         run: |
           {
@@ -487,7 +487,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: "Publish VSIX"
+      - name: 'Publish VSIX'
         uses: ./.github/actions/vsix/publish
         with:
           token: ${{ github.token }}
@@ -525,7 +525,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: "Lookup git-cliff Version for Build Args"
+      - name: 'Lookup git-cliff Version for Build Args'
         id: git-cliff
         run: |
           GIT_CLIFF_TAG=$(gh api repos/orhun/git-cliff/releases/latest --jq .tag_name)
@@ -597,7 +597,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: "Trigger Render Deploy"
+      - name: 'Trigger Render Deploy'
         uses: ./.github/actions/render/deploy
         with:
           hook-id: ${{ secrets.RENDER_DEPLOY_HOOK_ID }}

@@ -21,7 +21,7 @@ or the global `[remote]` table), cliff-notes must:
 Mock data is sourced from `.cliff/context/*.json`:
 
 - `conventional.json` / `unconentional.json` — shape of a release-with-commits
-  context (these are *shape references*, not data to paste in literally).
+  context (these are _shape references_, not data to paste in literally).
 - `remote.json` — top-level `remote.<kind>.{owner, repo}` mock defaults.
 - `github.json` / `gitlab.json` / `gitea.json` / `bitbucket.json` /
   `azure_devops.json` — per-kind decoration shape for `commit.remote.*` and
@@ -37,13 +37,13 @@ don't have to re-derive them.
 1. **`Changelog::new` runs the full pipeline:** `add_remote_context()` →
    (if not offline) `add_remote_data()` → `process_commits()` →
    `process_releases()` ([changelog.rs:42-49](../../submodules/git-cliff/git-cliff-core/src/changelog.rs#L42-L49)).
-2. **`--context` is emitted *after* the full pipeline** —
+2. **`--context` is emitted _after_ the full pipeline** —
    `Changelog::write_context` runs at [lib.rs:871-873](../../submodules/git-cliff/git-cliff/src/lib.rs#L871-L873),
    so commit_parsers / commit_preprocessors / link_parsers / filter_unconventional /
    filter_merge_commits / skip_tags / statistics have all already been applied.
 3. **`from_context` does NOT re-run the pipeline.** It only calls `build`
    ([changelog.rs:72-74](../../submodules/git-cliff/git-cliff-core/src/changelog.rs#L72-L74)).
-   Pass 2 trusts whatever the context JSON contains verbatim — *except*:
+   Pass 2 trusts whatever the context JSON contains verbatim — _except_:
 4. **`add_remote_context()` IS called after `from_context`** at
    [lib.rs:758](../../submodules/git-cliff/git-cliff/src/lib.rs#L758), so the
    global Tera `remote.<kind>.{owner, repo, api_url, token, native_protocol}`
@@ -135,6 +135,7 @@ When `detectedKinds.length > 0`:
 
    stdout = JSON array of fully-processed releases (commit_parsers, groups,
    link_parsers, etc. have all run — see verified fact #2).
+
 3. **Decorate** the JSON in-process (see section D below).
 4. **Pass 2 — render from decorated context:**
 
@@ -157,13 +158,13 @@ decorateContext(releases: ReleaseJson[], kinds: RemoteKind[], mocks): ReleaseJso
 
 **Per-commit `commit.remote` (single object, kind = first of `kinds`):**
 
-| Field           | Source / rule                                                                |
-| --------------- | ---------------------------------------------------------------------------- |
-| `username`      | If author email is `noreply@cliff-notes.local` (DEFAULT_AUTHOR) → `"cliff-notes-bot"`. Otherwise, the email local-part, sanitized to `[A-Za-z0-9_-]+`. |
-| `pr_title`      | First line of commit message.                                                 |
+| Field           | Source / rule                                                                                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `username`      | If author email is `noreply@cliff-notes.local` (DEFAULT_AUTHOR) → `"cliff-notes-bot"`. Otherwise, the email local-part, sanitized to `[A-Za-z0-9_-]+`.     |
+| `pr_title`      | First line of commit message.                                                                                                                              |
 | `pr_number`     | Monotonic counter (seeded by `hash(release.version)`, incremented per commit in topological order). Avoids hash collisions identified in critique point 8. |
-| `pr_labels`     | `[]` (deterministic).                                                         |
-| `is_first_time` | Computed in a second pass: `true` only for the *earliest release* (oldest first) in which a given `username` appears (see fact below). |
+| `pr_labels`     | `[]` (deterministic).                                                                                                                                      |
+| `is_first_time` | Computed in a second pass: `true` only for the _earliest release_ (oldest first) in which a given `username` appears (see fact below).                     |
 
 **Per-release `<kind>` decoration, for every kind in `kinds`:**
 
@@ -187,10 +188,10 @@ co-contributor (`cliffjumper`, PR 999, labels from the fixture) to
 `<kind>.contributors[]`. Lets first-time-contributor template branches
 render something non-empty. (Critique point 7.)
 
-### E. `--bumped-version` runs against the *cleaned* toml
+### E. `--bumped-version` runs against the _cleaned_ toml
 
 `computeBumpedVersion` currently execs against the temp dir that contains
-the *original* toml. After this change, the same dir contains the cleaned
+the _original_ toml. After this change, the same dir contains the cleaned
 toml — no special-casing needed, because we strip before `buildTempRepo`.
 (Critique point 10; the fix is structural, not algorithmic.)
 
@@ -204,7 +205,7 @@ Monaco hover provider:
   hover message explaining the mocking behavior.
 - Does NOT pollute the Problems panel with one entry per `[remote.*]` block
   per keystroke (which would condition users to ignore it).
-- The existing token-secret *Warning* marker stays — that's a real share-link risk.
+- The existing token-secret _Warning_ marker stays — that's a real share-link risk.
 
 Also: add `azure_devops` to `REMOTE_SUBSECTIONS` so the existing "Unknown
 remote" warning doesn't fire on the fifth supported kind.
@@ -223,7 +224,7 @@ stderr handling for `warnings[]`:
 - Use **pass 1** stderr for `warnings[]` — that's where `commit_parsers`
   / `filter_unconventional` / `skip_tags` log warnings, which is what the
   user authored and wants feedback on.
-- Pass 2 stderr is silently discarded *unless* git-cliff exits non-zero;
+- Pass 2 stderr is silently discarded _unless_ git-cliff exits non-zero;
   in that case, pass 2 stderr is surfaced via the existing `RenderError`
   path. The two-pass refactor must preserve this error surface.
 
@@ -243,11 +244,13 @@ is `true`. Add a string to `warnings[]`:
 ## File-by-file change list
 
 ### New
+
 - `apps/api/src/services/cliff-toml-remote.ts` — strip/inject toml.
 - `apps/api/src/services/remote-mock.ts` — load fixtures + decorate context.
 - Tests for both (see "Test coverage" below).
 
 ### Modified
+
 - `apps/api/src/services/git-cliff.ts` — two-pass branch, ordering fix
   (strip BEFORE `buildTempRepo`).
 - `apps/api/src/config.ts` — add `remoteMocksDir` (defaults to
@@ -261,6 +264,7 @@ is `true`. Add a string to `warnings[]`:
   the "Remote data is mocked" badge when `mockedRemotes` is non-empty.
 
 ### Unchanged
+
 - `apps/api/src/lib/exec.ts` — already supports `stdin` (used by fast-import today).
 - `apps/api/src/services/repo-builder.ts` — receives the cleaned toml exactly
   as before; no change.
@@ -400,7 +404,7 @@ and always append one fixture-derived co-contributor to each release's
   - Con: still nonzero collision risk; PR numbers no longer look "PR-ish".
 - (b) Monotonic counter per release.
   - Pro: zero collisions within a release; PR numbers are stable.
-  - Con: collisions *across* releases possible (release A's PR #3 == release B's PR #3).
+  - Con: collisions _across_ releases possible (release A's PR #3 == release B's PR #3).
 - (c) Monotonic counter, seeded by `hash(release.version)`.
   - Pro: stable, no inter-release collisions, deterministic, snapshot-testable.
 
@@ -486,7 +490,7 @@ decoration. All detected kinds still get their per-release
 ### 17. Additional tests called out
 
 - Snapshot test: cliff.toml with `token = "REALLY_SECRET"` → output contains
-  the token *nowhere* (markdown body, stderr-derived `warnings[]`, response JSON).
+  the token _nowhere_ (markdown body, stderr-derived `warnings[]`, response JSON).
 - Test that pass 1 stderr surfaces commit_parser warnings to `warnings[]`.
 - Test the `--bumped-version` path with a `[remote.github]` block (asserts
   the bumped-version pass runs against the cleaned toml).
@@ -524,7 +528,7 @@ decoration. All detected kinds still get their per-release
   critique list. If false positives appear in real configs, swap to a TOML
   parser; that's a localized change in `cliff-toml-remote.ts`.
 - **`--bumped-version` semantics with mocked remote.** Mitigation: bumped
-  version is computed against the *cleaned* toml, which has a synthetic
+  version is computed against the _cleaned_ toml, which has a synthetic
   `[remote.<kind>]` with fixed mock owner/repo. The bumped-version logic
   doesn't reference remote data anyway (it only reads `bump.*` config), but
   the test exists to catch regressions.
@@ -536,7 +540,7 @@ decoration. All detected kinds still get their per-release
 
 ## Out of scope (deliberately)
 
-- Letting the user supply their *own* mock fixtures via the UI.
+- Letting the user supply their _own_ mock fixtures via the UI.
 - Reading the user's real GitHub PRs via a client-side fetch (avoids any
   server-side proxying or token handling).
 - Caching pass 1 output across renders (release/commit IDs change with

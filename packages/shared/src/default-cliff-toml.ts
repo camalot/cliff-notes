@@ -46,4 +46,4 @@ filter_commits = false
 filter_merge_commits = true
 sort_commits = "oldest"
 tag_pattern = "v[0-9]+\\\\.[0-9]+\\\\.[0-9]+$"
-`;
+`

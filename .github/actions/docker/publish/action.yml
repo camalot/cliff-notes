@@ -1,11 +1,11 @@
 ---
-name: "Publish Docker Image"
-description: "Publish the Docker image to Docker Registry."
+name: 'Publish Docker Image'
+description: 'Publish the Docker image to Docker Registry.'
 inputs:
   github-token:
-    description: "GitHub token for authentication."
+    description: 'GitHub token for authentication.'
     required: false
-    default: "${{ github.token }}"
+    default: '${{ github.token }}'
   context:
     description: >
       The build context for the Docker image.
@@ -69,7 +69,7 @@ outputs:
     description: The metadata of the built Docker image.
     value: ${{ steps.output_metadata.outputs.metadata }}
 runs:
-  using: "composite"
+  using: 'composite'
   steps:
     - name: Prepare Build Environment
       id: prepare

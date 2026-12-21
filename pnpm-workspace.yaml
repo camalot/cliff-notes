@@ -1,8 +1,8 @@
 packages:
-  - "apps/*"
-  - "packages/*"
-  - "tests/*"
-  - "vscode-extension"
+  - 'apps/*'
+  - 'packages/*'
+  - 'tests/*'
+  - 'vscode-extension'
 allowBuilds:
   '@vscode/vsce-sign': true
   esbuild: true

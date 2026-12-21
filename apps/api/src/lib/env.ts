@@ -9,45 +9,41 @@
  * Files/directories that don't exist are silently skipped.
  */
 
-import { readdirSync, statSync } from "node:fs";
-import { resolve, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { config as dotenvConfig } from "dotenv";
+import { readdirSync, statSync } from 'node:fs'
+import { resolve, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { config as dotenvConfig } from 'dotenv'
 
 // Workspace root is four levels up from apps/api/src/lib/
 const WORKSPACE_ROOT = resolve(
-  fileURLToPath(new URL("../../../..", import.meta.url)),
-);
+  fileURLToPath(new URL('../../../..', import.meta.url))
+)
 
 /** Returns true when the name matches any .env pattern. */
 function isEnvFile(name: string): boolean {
-  return (
-    name === ".env" ||
-    name.startsWith(".env.") ||
-    name.endsWith(".env")
-  );
+  return name === '.env' || name.startsWith('.env.') || name.endsWith('.env')
 }
 
 /** Returns true when the name matches any .secrets pattern. */
 function isSecretsFile(name: string): boolean {
   return (
-    name === ".secrets" ||
-    name.startsWith(".secrets.") ||
-    name.startsWith(".") && name.endsWith(".secrets") ||
-    name.endsWith(".secrets")
-  );
+    name === '.secrets' ||
+    name.startsWith('.secrets.') ||
+    (name.startsWith('.') && name.endsWith('.secrets')) ||
+    name.endsWith('.secrets')
+  )
 }
 
 function loadFile(filePath: string): void {
   try {
-    const stat = statSync(filePath);
+    const stat = statSync(filePath)
     if (stat.isDirectory()) {
       // If the matching entry is a directory, load every file inside it.
       for (const child of readdirSync(filePath)) {
-        loadFile(join(filePath, child));
+        loadFile(join(filePath, child))
       }
     } else {
-      dotenvConfig({ path: filePath });
+      dotenvConfig({ path: filePath })
     }
   } catch {
     // File/dir doesn't exist or isn't readable — skip silently.
@@ -55,18 +51,18 @@ function loadFile(filePath: string): void {
 }
 
 function loadEnvFiles(): void {
-  let entries: string[];
+  let entries: string[]
   try {
-    entries = readdirSync(WORKSPACE_ROOT);
+    entries = readdirSync(WORKSPACE_ROOT)
   } catch {
-    return;
+    return
   }
 
   for (const entry of entries) {
     if (isEnvFile(entry) || isSecretsFile(entry)) {
-      loadFile(join(WORKSPACE_ROOT, entry));
+      loadFile(join(WORKSPACE_ROOT, entry))
     }
   }
 }
 
-loadEnvFiles();
+loadEnvFiles()

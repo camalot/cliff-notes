@@ -3,7 +3,7 @@ name: CI
 # Runs on every pull request update and on every push to main (i.e. after a merge).
 # The final "Ready to merge" job aggregates every other job: make it the one required status
 # check in the branch protection rules for main.
-on:  # yamllint disable-line rule:truthy
+on: # yamllint disable-line rule:truthy
   push:
     branches:
       - main

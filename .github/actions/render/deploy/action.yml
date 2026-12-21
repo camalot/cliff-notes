@@ -4,10 +4,10 @@ description: Deploy the application to Render using a webhook.
 author: darthminos
 inputs:
   hook-id:
-    description: "The Render deploy hook id to trigger the deployment."
+    description: 'The Render deploy hook id to trigger the deployment.'
     required: true
   hook-key:
-    description: "The Render deploy hook key for authentication."
+    description: 'The Render deploy hook key for authentication.'
     required: true
 
   deploy:
@@ -17,7 +17,7 @@ inputs:
     default: 'true'
 outputs: {}
 runs:
-  using: "composite"
+  using: 'composite'
   steps:
     - name: Trigger Render Deploy
       shell: bash

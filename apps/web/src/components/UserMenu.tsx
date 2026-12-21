@@ -1,43 +1,46 @@
-import { useEffect, useRef, useState } from "react";
-import { Icon } from "./ui/Icon";
-import type { AuthUser } from "@/lib/api";
+import { useEffect, useRef, useState } from 'react'
+import { Icon } from './ui/Icon'
+import type { AuthUser } from '@/lib/api'
 
 interface Props {
-  user: AuthUser;
-  onLogout: () => void;
+  user: AuthUser
+  onLogout: () => void
 }
 
 export function UserMenu({ user, onLogout }: Props) {
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
 
   // Close on click outside
   useEffect(() => {
-    if (!open) return;
+    if (!open) return
     const handler = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false)
       }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [open]);
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [open])
 
   // Close on Escape
   useEffect(() => {
-    if (!open) return;
+    if (!open) return
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [open]);
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', handler)
+    return () => document.removeEventListener('keydown', handler)
+  }, [open])
 
   return (
     <div ref={containerRef} className="relative">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpen(v => !v)}
         title={`Signed in as ${user.login}`}
         aria-label={`Signed in as ${user.login}`}
         aria-haspopup="true"
@@ -92,8 +95,8 @@ export function UserMenu({ user, onLogout }: Props) {
             type="button"
             role="menuitem"
             onClick={() => {
-              setOpen(false);
-              onLogout();
+              setOpen(false)
+              onLogout()
             }}
             className="flex items-center gap-2 w-full px-3 py-2 text-sm text-left text-fg hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:bg-muted/60"
           >
@@ -103,5 +106,5 @@ export function UserMenu({ user, onLogout }: Props) {
         </div>
       )}
     </div>
-  );
+  )
 }

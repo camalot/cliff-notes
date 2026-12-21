@@ -1,4 +1,5 @@
 <!-- markdownlint-disable MD041 -->
+
 ## Description
 
 <!-- Brief explanation of what this PR does -->
@@ -12,7 +13,7 @@
 - [ ] 🚀 Enhancement (improvement to an existing feature)
 - [ ] 📚 Documentation update
 - [ ] ♻️ Code refactor (no functional change)
-- [ ] ⚡  Performance improvement
+- [ ] ⚡ Performance improvement
 - [ ] 🧹 Chore (dependencies, configuration, etc.)
 - [ ] 💥 Breaking change
 

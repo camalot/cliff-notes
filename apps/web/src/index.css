@@ -1,6 +1,6 @@
-@import "tailwindcss";
-@import "@mdit/plugin-alert/style";
-@import "katex/dist/katex.min.css";
+@import 'tailwindcss';
+@import '@mdit/plugin-alert/style';
+@import 'katex/dist/katex.min.css';
 
 /* 1. FORCE TAILWIND V4 TO USE CLASS-BASED TOGGLING */
 /* This MUST go right below the tailwind import statement */
@@ -27,21 +27,20 @@ body {
   @apply scheme-light dark:scheme-dark;
 }
 
-
 :root {
-  --bg: 17 24 39;          /* slate-900 */
-  --fg: 226 232 240;       /* slate-200 */
-  --muted: 30 41 59;       /* slate-800 */
+  --bg: 17 24 39; /* slate-900 */
+  --fg: 226 232 240; /* slate-200 */
+  --muted: 30 41 59; /* slate-800 */
   --muted-fg: 148 163 184; /* slate-400 */
-  --accent: 42 142 186;    /* sky-400 @75% */
-  --accent-fg: 8 47 73;    /* sky-950 */
-  --border: 51 65 85;      /* slate-700 */
-  --card: 15 23 42;        /* slate-950 */
+  --accent: 42 142 186; /* sky-400 @75% */
+  --accent-fg: 8 47 73; /* sky-950 */
+  --border: 51 65 85; /* slate-700 */
+  --card: 15 23 42; /* slate-950 */
   --card-fg: 226 232 240;
-  --danger: 248 113 113;   /* red-400 */
-  --scrollbar-track: 15 23 42;    /* slate-950 */
-  --scrollbar-thumb: 51 65 85;    /* slate-700 */
-  --scrollbar-thumb-hover: 71 85 105;  /* slate-600 */
+  --danger: 248 113 113; /* red-400 */
+  --scrollbar-track: 15 23 42; /* slate-950 */
+  --scrollbar-thumb: 51 65 85; /* slate-700 */
+  --scrollbar-thumb-hover: 71 85 105; /* slate-600 */
 }
 
 html,
@@ -95,12 +94,24 @@ body,
 .markdown-preview h3 {
   @apply font-semibold mt-4 mb-2;
 }
-.markdown-preview h1 { @apply text-2xl; }
-.markdown-preview h2 { @apply text-xl border-b border-border pb-1; }
-.markdown-preview h3 { @apply text-lg; }
-.markdown-preview ul { @apply list-disc pl-5 my-2 space-y-1; }
-.markdown-preview ol { @apply list-decimal pl-5 my-2 space-y-1; }
-.markdown-preview p { @apply my-2; }
+.markdown-preview h1 {
+  @apply text-2xl;
+}
+.markdown-preview h2 {
+  @apply text-xl border-b border-border pb-1;
+}
+.markdown-preview h3 {
+  @apply text-lg;
+}
+.markdown-preview ul {
+  @apply list-disc pl-5 my-2 space-y-1;
+}
+.markdown-preview ol {
+  @apply list-decimal pl-5 my-2 space-y-1;
+}
+.markdown-preview p {
+  @apply my-2;
+}
 .markdown-preview code {
   @apply bg-muted text-fg rounded px-1 py-0.5 text-sm font-mono;
 }
@@ -119,12 +130,22 @@ body,
 
 /* Toast animations */
 @keyframes toast-countdown {
-  from { transform: scaleX(1); }
-  to   { transform: scaleX(0); }
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 @keyframes toast-in {
-  from { opacity: 0; transform: translateX(12px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 .toast-in {
   animation: toast-in 180ms ease-out;
@@ -139,9 +160,18 @@ body,
 /* Indeterminate progress bar — sweeps a translucent chip back and forth
     across the track to indicate ;working' when actual progress is unknown. */
 @keyframes progress-sweep {
-  0%   { left: -40%; right: 100%; }
-  60%  { left: 100%; right: -40%; }
-  100% { left: 100%; right: -40%; }
+  0% {
+    left: -40%;
+    right: 100%;
+  }
+  60% {
+    left: 100%;
+    right: -40%;
+  }
+  100% {
+    left: 100%;
+    right: -40%;
+  }
 }
 .progress-indeterminate {
   position: relative;

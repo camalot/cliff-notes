@@ -1,61 +1,93 @@
-export const GIT_COMMIT_LANGUAGE_ID = 'git-commit';
+export const GIT_COMMIT_LANGUAGE_ID = 'git-commit'
 
 // Types accepted by the tokenizer. `tests?` accepts both `test` and `tests`.
-const TOKENIZER_TYPES = 'feat|fix|docs|build|ci|chore|style|revert|refactor|security|perf|tests?';
+const TOKENIZER_TYPES =
+  'feat|fix|docs|build|ci|chore|style|revert|refactor|security|perf|tests?'
 
 // Types offered in completions (preferred plural form for `tests`).
 const COMPLETION_TYPES = [
-  'feat', 'fix', 'docs', 'build', 'ci', 'chore', 'style',
-  'revert', 'refactor', 'security', 'perf', 'tests',
-] as const;
+  'feat',
+  'fix',
+  'docs',
+  'build',
+  'ci',
+  'chore',
+  'style',
+  'revert',
+  'refactor',
+  'security',
+  'perf',
+  'tests'
+] as const
 
 export function registerGitCommit(monaco: any) {
-  if (monaco.languages.getLanguages().some((l: any) => l.id === GIT_COMMIT_LANGUAGE_ID)) return;
+  if (
+    monaco.languages
+      .getLanguages()
+      .some((l: any) => l.id === GIT_COMMIT_LANGUAGE_ID)
+  )
+    return
 
-  monaco.languages.register({ id: GIT_COMMIT_LANGUAGE_ID });
+  monaco.languages.register({ id: GIT_COMMIT_LANGUAGE_ID })
 
   monaco.languages.setLanguageConfiguration(GIT_COMMIT_LANGUAGE_ID, {
-    comments: { lineComment: '#' },
-  });
+    comments: { lineComment: '#' }
+  })
 
   monaco.languages.setMonarchTokensProvider(GIT_COMMIT_LANGUAGE_ID, {
     tokenizer: {
       root: [
         [/^#.*$/, 'comment.commit'],
         [/^-{8,}$/, 'separator.commit'],
-        [/^(BREAKING[ -]CHANGE)(:)/, ['breaking.footer.commit', 'operator.commit']],
+        [
+          /^(BREAKING[ -]CHANGE)(:)/,
+          ['breaking.footer.commit', 'operator.commit']
+        ],
         [/^([A-Za-z][A-Za-z-]+)(:)/, ['trailer.key.commit', 'operator.commit']],
         // Breaking with scope: type(scope)!:
-        [new RegExp(`^(${TOKENIZER_TYPES})(\\([^)]*\\))(!)(:)`),
-          ['type.breaking.commit', 'scope.commit', 'bang.commit', 'operator.commit']],
+        [
+          new RegExp(`^(${TOKENIZER_TYPES})(\\([^)]*\\))(!)(:)`),
+          [
+            'type.breaking.commit',
+            'scope.commit',
+            'bang.commit',
+            'operator.commit'
+          ]
+        ],
         // Breaking without scope: type!:
-        [new RegExp(`^(${TOKENIZER_TYPES})(!)(:)`),
-          ['type.breaking.commit', 'bang.commit', 'operator.commit']],
+        [
+          new RegExp(`^(${TOKENIZER_TYPES})(!)(:)`),
+          ['type.breaking.commit', 'bang.commit', 'operator.commit']
+        ],
         // Normal with scope: type(scope):
-        [new RegExp(`^(${TOKENIZER_TYPES})(\\([^)]*\\))(:)`),
-          ['type.commit', 'scope.commit', 'operator.commit']],
+        [
+          new RegExp(`^(${TOKENIZER_TYPES})(\\([^)]*\\))(:)`),
+          ['type.commit', 'scope.commit', 'operator.commit']
+        ],
         // Normal without scope: type:
-        [new RegExp(`^(${TOKENIZER_TYPES})(:)`),
-          ['type.commit', 'operator.commit']],
-        [/^[ \t]*[*-] /, 'bullet.commit'],
-      ],
-    },
-  });
+        [
+          new RegExp(`^(${TOKENIZER_TYPES})(:)`),
+          ['type.commit', 'operator.commit']
+        ],
+        [/^[ \t]*[*-] /, 'bullet.commit']
+      ]
+    }
+  })
 
   monaco.languages.registerCompletionItemProvider(GIT_COMMIT_LANGUAGE_ID, {
     provideCompletionItems: (model: any, position: any) => {
-      const { lineNumber, column } = position;
-      const lineContent = model.getLineContent(lineNumber);
-      const textBeforeCursor = lineContent.substring(0, column - 1);
-      const word = model.getWordUntilPosition(position);
+      const { lineNumber, column } = position
+      const lineContent = model.getLineContent(lineNumber)
+      const textBeforeCursor = lineContent.substring(0, column - 1)
+      const word = model.getWordUntilPosition(position)
       const range = {
         startLineNumber: lineNumber,
         endLineNumber: lineNumber,
         startColumn: word.startColumn,
-        endColumn: word.endColumn,
-      };
+        endColumn: word.endColumn
+      }
 
-      const suggestions: any[] = [];
+      const suggestions: any[] = []
 
       // Header (line 1): suggest conventional commit types when cursor is in the
       // type position — i.e. before any `:` or `(`.
@@ -67,16 +99,16 @@ export function registerGitCommit(monaco: any) {
             insertText: `${t}: `,
             detail: 'conventional commit type',
             range,
-            sortText: `0_${t}`,
-          });
+            sortText: `0_${t}`
+          })
         }
       }
 
       // Body/footer: only when the header carries `!` (breaking marker),
       // suggest BREAKING CHANGE / BREAKING-CHANGE footers at line start.
       if (lineNumber > 1 && /^[A-Z-]*$/.test(textBeforeCursor)) {
-        const header = model.getLineContent(1);
-        const headerHasBang = /^[a-z]+(?:\([^)]*\))?!:/.test(header);
+        const header = model.getLineContent(1)
+        const headerHasBang = /^[a-z]+(?:\([^)]*\))?!:/.test(header)
         if (headerHasBang) {
           for (const label of ['BREAKING CHANGE', 'BREAKING-CHANGE']) {
             suggestions.push({
@@ -85,13 +117,13 @@ export function registerGitCommit(monaco: any) {
               insertText: `${label}: `,
               detail: 'breaking change footer',
               range,
-              sortText: `0_${label}`,
-            });
+              sortText: `0_${label}`
+            })
           }
         }
       }
 
-      return { suggestions };
-    },
-  });
+      return { suggestions }
+    }
+  })
 }

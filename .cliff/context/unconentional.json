@@ -34,8 +34,8 @@
   "timestamp": 1625169301,
   "repository": "/path/to/repository",
   "commit_range": {
-      "from": "(id of the first commit used for this release)",
-      "to": "(id of the last commit used for this release)"
+    "from": "(id of the first commit used for this release)",
+    "to": "(id of the last commit used for this release)"
   },
   "statistics": {
     "commit_count": 1,
