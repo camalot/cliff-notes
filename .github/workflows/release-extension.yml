@@ -392,7 +392,7 @@ jobs:
         env:
           # package.json versions are already committed by packagejson-update.
           UPDATE_FILE_PACKAGE_JSON: 'no-update'
-          RELEASE_FILES_GLOB: '${{ github.workspace }}/vsix/**/*.vsix'
+          RELEASE_FILES_GLOB: '${{ github.workspace }}/vsix/*.vsix'
 
   vsix-publish:
     if: ${{ github.event.inputs.vsix-publish == 'true' }}

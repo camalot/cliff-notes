@@ -470,7 +470,7 @@ jobs:
           UPDATE_FILE_CHART_APP_VERSION: 'charts/cliff-notes/Chart.yaml'
           UPDATE_FILE_JEKYLL_CONFIG: 'docs/_config.yml'
           UPDATE_FILE_PACKAGE_JSON: 'no-update' # already updated in packagejson-update step
-          RELEASE_FILES_GLOB: '${{ github.workspace }}/vsix/**/*.vsix'
+          RELEASE_FILES_GLOB: '${{ github.workspace }}/vsix/*.vsix'
 
   vsix-publish:
     if: ${{ github.event.inputs.vsix-publish == 'true' }}
