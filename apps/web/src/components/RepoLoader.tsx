@@ -247,7 +247,7 @@ export function RepoLoader({ isLoading, onLoad }: Props) {
               helpText={
                 <>
                   <span className="font-semibold">Branch</span> — branch, tag,
-                  or ref to read from. Leave blank to use the repository's
+                  or ref to read from. Leave blank to use the repository&apos;s
                   default branch.
                 </>
               }

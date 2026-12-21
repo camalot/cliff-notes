@@ -29,7 +29,7 @@ vi.mock('../lib/resolve-gist-token', () => ({
   }
 }))
 
-import { getGist, createGist, updateGist } from '../services/gist'
+import { getGist, createGist } from '../services/gist'
 
 let app: FastifyInstance
 

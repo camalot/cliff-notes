@@ -51,7 +51,7 @@ describe('playground-file: tamper detection', () => {
   it('throws hash-mismatch when data line is altered', async () => {
     const content = await serializePlayground(sampleState)
     // Replace one character in the data payload
-    const tampered = content.replace(/^(  )([A-Za-z0-9_-]{5})/m, '$1ZZZZZ')
+    const tampered = content.replace(/^( {2})([A-Za-z0-9_-]{5})/m, '$1ZZZZZ')
     await expect(parsePlayground(tampered)).rejects.toSatisfy(
       (e: unknown) =>
         e instanceof IntegrityError &&

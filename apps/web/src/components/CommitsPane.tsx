@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useState } from 'react'
-import Editor, { type Monaco } from '@monaco-editor/react'
+import Editor, { type OnMount } from '@monaco-editor/react'
 import { CONVENTIONAL_TYPES, type ConventionalType } from '@cliff-notes/shared'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
@@ -61,7 +61,7 @@ export function CommitsPane({
   const [squash, setSquash] = useState(false)
   const [coAuthors, setCoAuthors] = useState(0)
   const [showRandom, setShowRandom] = useState(false)
-  const editorRef = useRef<any>(null)
+  const editorRef = useRef<Parameters<OnMount>[0] | null>(null)
 
   const submitManual = () => {
     const m = manual.trim()
@@ -76,7 +76,7 @@ export function CommitsPane({
     setSquash(false)
   }
 
-  const handleEditorMount = (editor: any, monaco: Monaco) => {
+  const handleEditorMount: OnMount = (editor, monaco) => {
     editorRef.current = editor
     registerGitCommit(monaco)
     editor.addCommand(2048 + 256, submitManual) // Ctrl+Enter / Cmd+Enter

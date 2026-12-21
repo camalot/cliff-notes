@@ -157,6 +157,7 @@ async function computeBumpedVersion(
 
 function sanitizeLine(line: string): string {
   // Remove ANSI escape codes (color, formatting, etc)
+  // eslint-disable-next-line no-control-regex -- intentionally matches the ESC control character
   let sanitized = line.replace(/\x1b\[[0-9;]*m/g, '')
   // Remove git-cliff log headers like "WARN git_cliff >" or "ERROR some_module >"
   sanitized = sanitized.replace(

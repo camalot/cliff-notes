@@ -46,8 +46,7 @@ export function Toolbar({
   tags,
   options,
   name,
-  onChangeName,
-  onResetWithTemplate
+  onChangeName
 }: Props) {
   const [showShareModal, setShowShareModal] = useState(false)
   const [showLoadModal, setShowLoadModal] = useState(false)

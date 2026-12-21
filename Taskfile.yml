@@ -18,3 +18,13 @@ tasks:
     cmds:
       - task: docker/build
       - task: docker/run
+
+  lint/eslint:
+    desc: Run the same ESLint config as Super-Linter
+    cmds:
+      - pnpm run lint:eslint
+
+  lint/eslint/fix:
+    desc: Run the Super-Linter ESLint config with --fix
+    cmds:
+      - pnpm run lint:eslint:fix

@@ -13,6 +13,8 @@
     "build": "pnpm -r run build",
     "dev": "pnpm build:shared && pnpm -r --parallel --filter=!@cliff-notes/e2e --filter=!cliff-toml-language run dev",
     "lint": "pnpm -r run lint",
+    "lint:eslint": "node scripts/lint-eslint.mjs",
+    "lint:eslint:fix": "node scripts/lint-eslint.mjs --fix",
     "typecheck": "pnpm build:shared && pnpm -r run typecheck",
     "check:vscode-version": "pnpm --filter=cliff-toml-language run check:vscode-version",
     "test": "pnpm build:shared && pnpm -r --filter=!@cliff-notes/e2e run test",

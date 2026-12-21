@@ -1,4 +1,9 @@
-import { forwardRef, type HTMLAttributes } from 'react'
+import {
+  forwardRef,
+  type ComponentProps,
+  type HTMLAttributes,
+  type Ref
+} from 'react'
 import { cn } from '@/lib/cn'
 import {
   biIcons,
@@ -74,7 +79,7 @@ export const Icon = forwardRef<HTMLElement, IconProps>(
     if (iconType === 'url') {
       return (
         <img
-          ref={ref as any}
+          ref={ref as Ref<HTMLImageElement>}
           src={name}
           alt=""
           width={size}
@@ -99,9 +104,9 @@ export const Icon = forwardRef<HTMLElement, IconProps>(
         size={size}
         className={cn(className)}
         aria-hidden="true"
-        {...(props as any)}
+        {...(props as ComponentProps<IconComponent>)}
         // Octicons are plain function components and never received a ref.
-        {...(iconType === 'octicons' ? {} : { ref: ref as any })}
+        {...(iconType === 'octicons' ? {} : { ref })}
       />
     )
   }

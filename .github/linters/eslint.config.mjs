@@ -3,6 +3,7 @@ import n from "eslint-plugin-n";
 import prettier from "eslint-plugin-prettier";
 import globals from "globals";
 import jsoncPlugin from "eslint-plugin-jsonc";
+import reactHooks from "eslint-plugin-react-hooks";
 import typescriptEslint from "@typescript-eslint/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
 import vuePlugin from "eslint-plugin-vue";
@@ -70,11 +71,37 @@ export default defineConfig([
       ...compat.extends("plugin:@typescript-eslint/recommended"),
       // eslint-plugin-n v17 no longer ships the legacy "plugin:n/recommended" config
       n.configs["flat/recommended"],
-      ...compat.extends("plugin:react/recommended", "prettier"),
+      ...compat.extends(
+        "plugin:react/recommended",
+        // projects use the automatic JSX runtime (tsconfig "jsx": "react-jsx"), no `import React` needed
+        "plugin:react/jsx-runtime",
+        "prettier",
+      ),
     ],
 
     plugins: {
       "@typescript-eslint": typescriptEslint,
+      "react-hooks": reactHooks,
+    },
+
+    settings: {
+      react: { version: "detect" },
+      // match the root package.json "engines" (workspace packages don't declare their own)
+      n: { version: ">=25.0.0" },
+    },
+
+    rules: {
+      // allow intentionally unused names prefixed with `_`
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "warn",
     },
 
     languageOptions: {
@@ -103,6 +130,20 @@ export default defineConfig([
       'n/file-extension-in-import': 'off',
       // Application code, not a published package – disable unpublished import rule
       'n/no-unpublished-import': 'off',
+    },
+  },
+  {
+    // Browser code: Node built-in support checks do not apply (localStorage, navigator, File, crypto, ...)
+    files: ["apps/web/**/*.{ts,tsx}", "tests/e2e/**/*.ts"],
+    rules: {
+      "n/no-unsupported-features/node-builtins": "off",
+    },
+  },
+  {
+    // `vscode` is provided by the VS Code extension host, not installed from npm
+    files: ["vscode-extension/**/*.{ts,tsx}"],
+    rules: {
+      "n/no-missing-import": ["error", { allowModules: ["vscode"] }],
     },
   },
 ]);

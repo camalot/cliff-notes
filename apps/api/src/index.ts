@@ -26,6 +26,7 @@ const close = async (signal: string) => {
     // anything still in active use by another process.
     await sweepOrphanedTempDirs(0).catch(() => undefined)
   }
+  // eslint-disable-next-line n/no-process-exit -- signal handler: terminate after cleanup
   process.exit(0)
 }
 process.on('SIGINT', () => void close('SIGINT'))
@@ -35,5 +36,6 @@ try {
   await app.listen({ port: config.port, host: config.host })
 } catch (err) {
   app.log.error(err)
+  // eslint-disable-next-line n/no-process-exit -- failed to start: exit non-zero
   process.exit(1)
 }

@@ -1,0 +1,24 @@
+{
+  "name": "cliff-notes-linters",
+  "private": true,
+  "description": "Local copy of the Super-Linter ESLint toolchain, so `pnpm lint:eslint` matches CI. Keep versions in line with super-linter's dependencies/package.json. Not part of the pnpm workspace.",
+  "type": "module",
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "@eslint/js": "^9.39.2",
+    "@typescript-eslint/eslint-plugin": "^8.61.1",
+    "@typescript-eslint/parser": "^8.61.1",
+    "eslint": "^9.39.2",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-jsonc": "^3.1.2",
+    "eslint-plugin-n": "^18.0.1",
+    "eslint-plugin-prettier": "^5.5.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-vue": "^10.9.1",
+    "globals": "^16.0.0",
+    "prettier": "^3.8.3",
+    "typescript": "^6.0.3",
+    "vue-eslint-parser": "^10.0.0"
+  }
+}

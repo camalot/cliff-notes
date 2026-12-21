@@ -100,13 +100,13 @@ export function SaveToGistModal({ onClose }: SaveToGistModalProps) {
   }
 
   // Auto-load on mount only when auth is available (logged in or stored PAT)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const storedId = getGistId()
     const storedPat = (getGistPat() ?? '').trim() || null
     if (storedId && (user || storedPat)) {
       void refreshProjects(storedId, storedPat)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Sync fileName when user selects an existing playground to overwrite

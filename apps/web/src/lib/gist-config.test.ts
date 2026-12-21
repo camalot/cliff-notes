@@ -5,8 +5,6 @@ import {
   clearGistId,
   getGistPat,
   setGistPat,
-  clearGistPat,
-  getSavePat,
   setSavePat,
   getLastSaveAction,
   setLastSaveAction

@@ -60,9 +60,6 @@ interface ScannerState {
   setBindings: Binding[]
 }
 
-const TAG_OPEN_RE = /\{[{%#]-?/y
-const STRING_DELIM_RE = /"""|'''/y
-
 function findNextDelimiter(
   text: string,
   from: number

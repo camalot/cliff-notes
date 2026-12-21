@@ -1,4 +1,33 @@
+import type { Monaco } from '@monaco-editor/react'
+
 export const GIT_COMMIT_LANGUAGE_ID = 'git-commit'
+
+// Minimal structural types for the Monaco objects used below (monaco-editor's
+// own types are not resolvable from this package).
+interface EditorPosition {
+  lineNumber: number
+  column: number
+}
+interface EditorModel {
+  getLineContent(lineNumber: number): string
+  getWordUntilPosition(position: EditorPosition): {
+    startColumn: number
+    endColumn: number
+  }
+}
+interface Suggestion {
+  label: string
+  kind: number
+  insertText: string
+  detail: string
+  range: {
+    startLineNumber: number
+    endLineNumber: number
+    startColumn: number
+    endColumn: number
+  }
+  sortText: string
+}
 
 // Types accepted by the tokenizer. `tests?` accepts both `test` and `tests`.
 const TOKENIZER_TYPES =
@@ -20,11 +49,11 @@ const COMPLETION_TYPES = [
   'tests'
 ] as const
 
-export function registerGitCommit(monaco: any) {
+export function registerGitCommit(monaco: Monaco) {
   if (
     monaco.languages
       .getLanguages()
-      .some((l: any) => l.id === GIT_COMMIT_LANGUAGE_ID)
+      .some((l: { id: string }) => l.id === GIT_COMMIT_LANGUAGE_ID)
   )
     return
 
@@ -75,7 +104,7 @@ export function registerGitCommit(monaco: any) {
   })
 
   monaco.languages.registerCompletionItemProvider(GIT_COMMIT_LANGUAGE_ID, {
-    provideCompletionItems: (model: any, position: any) => {
+    provideCompletionItems: (model: EditorModel, position: EditorPosition) => {
       const { lineNumber, column } = position
       const lineContent = model.getLineContent(lineNumber)
       const textBeforeCursor = lineContent.substring(0, column - 1)
@@ -87,7 +116,7 @@ export function registerGitCommit(monaco: any) {
         endColumn: word.endColumn
       }
 
-      const suggestions: any[] = []
+      const suggestions: Suggestion[] = []
 
       // Header (line 1): suggest conventional commit types when cursor is in the
       // type position — i.e. before any `:` or `(`.

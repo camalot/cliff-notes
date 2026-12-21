@@ -141,5 +141,6 @@ function sanitizeAuthor(a: Author): Author {
 
 /** Tag refs can't contain whitespace or control chars. */
 function stripTag(name: string): string {
-  return name.replace(/\s+/g, '_').replace(/[\x00-\x1f~^:?*\[\\]/g, '')
+  // eslint-disable-next-line no-control-regex -- intentionally strips control characters
+  return name.replace(/\s+/g, '_').replace(/[\x00-\x1f~^:?*[\\]/g, '')
 }

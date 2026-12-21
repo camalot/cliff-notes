@@ -10,7 +10,6 @@ import { decodeAndVerify, decodeFromUrlHash } from './lib/storage'
 import { IntegrityError } from './lib/integrity'
 import { downloadPlayground } from './lib/playground-file'
 import type { PersistedState } from './lib/storage'
-import type { UiCommit, UiTag } from './types'
 
 type StartupPhase = 'loading-hash' | 'ready'
 
@@ -50,7 +49,7 @@ export default function App() {
             await s.resetWithTemplate(templateId)
             setPhase('ready')
             return
-          } catch (err) {
+          } catch {
             // Fall through to integrity check if template loading fails
           }
         }
