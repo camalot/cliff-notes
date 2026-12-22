@@ -27,3 +27,11 @@ trim_trailing_whitespace = unset
 insert_final_newline = unset
 end_of_line = unset
 charset = 'binary'
+
+[LICENSE]
+indent_style = unset
+indent_size = unset
+trim_trailing_whitespace = unset
+insert_final_newline = unset
+end_of_line = unset
+
