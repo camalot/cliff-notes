@@ -1,0 +1,88 @@
+---
+name: Release Rollback
+description: >
+  Roll main back to the commit a release started from, by pushing a new commit that restores that
+  commit's tree (no force push), and remove the release tag / GitHub release if one was created.
+  Run it from a job that checked out `main` with credentials persisted.
+author: darthminos
+inputs:
+  base-sha:
+    description: 'The commit main was at when the release started.'
+    required: true
+  tag:
+    description: 'The release tag (vX.Y.Z) to remove if it was created.'
+    required: true
+  git-user-name:
+    description: 'Git user name for the rollback commit.'
+    required: true
+  git-user-email:
+    description: >
+      Git user email for the rollback commit. Only commits by this author may be rolled back;
+      anything else on main since base-sha aborts the rollback.
+    required: true
+  github-token:
+    description: 'Token used by gh to remove the release.'
+    required: true
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - name: Roll main back to the release start
+      shell: bash
+      run: |
+        echo "::group::Roll main back to ${BASE_SHA}"
+        git config user.name "${GIT_USER_NAME}"
+        git config user.email "${GIT_USER_EMAIL}"
+        git fetch --no-tags origin main
+        git checkout -q -B main origin/main
+        head_sha="$(git rev-parse HEAD)"
+
+        if [[ "${head_sha}" == "${BASE_SHA}" ]]; then
+          echo "main is still at ${BASE_SHA}; nothing to roll back."
+          echo "main is still at \`${BASE_SHA}\`; nothing to roll back." >> "$GITHUB_STEP_SUMMARY"
+        else
+          if ! git merge-base --is-ancestor "${BASE_SHA}" "${head_sha}"; then
+            echo "::error::${BASE_SHA} is not an ancestor of main (${head_sha}); refusing to roll back automatically."
+            exit 1
+          fi
+          # only roll back commits made by the release itself
+          foreign="$(git log --format='%h %ae %s' "${BASE_SHA}..${head_sha}" | awk -v e="${GIT_USER_EMAIL}" '$2 != e')"
+          if [[ -n "${foreign}" ]]; then
+            echo "::error::Commits not made by the release landed on main since ${BASE_SHA}; refusing to roll back automatically:"
+            echo "${foreign}"
+            exit 1
+          fi
+          new_sha="$(git commit-tree "${BASE_SHA}^{tree}" -p "${head_sha}" \
+            -m "revert(release): roll back failed release ${TAG}" \
+            -m "Restores the repository to ${BASE_SHA}, the commit the release started from.")"
+          git reset -q --hard "${new_sha}"
+          git push origin HEAD:main
+          {
+            echo "## Release rolled back"
+            echo ""
+            echo "main was restored to the tree of \`${BASE_SHA}\` (commit \`${new_sha}\`)."
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+        echo "::endgroup::"
+      env:
+        BASE_SHA: ${{ inputs.base-sha }}
+        TAG: ${{ inputs.tag }}
+        GIT_USER_NAME: ${{ inputs.git-user-name }}
+        GIT_USER_EMAIL: ${{ inputs.git-user-email }}
+
+    - name: Remove release tag and GitHub release
+      shell: bash
+      run: |
+        echo "::group::Remove ${TAG}"
+        # the tag must not have existed before this release, so removing it is safe
+        if gh release view "${TAG}" >/dev/null 2>&1; then
+          gh release delete "${TAG}" --yes --cleanup-tag
+        elif [[ -n "$(git ls-remote --tags origin "refs/tags/${TAG}")" ]]; then
+          git push origin ":refs/tags/${TAG}"
+        else
+          echo "No release or tag ${TAG} to remove."
+        fi
+        echo "::endgroup::"
+      env:
+        TAG: ${{ inputs.tag }}
+        GH_TOKEN: ${{ inputs.github-token }}
