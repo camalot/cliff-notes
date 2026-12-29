@@ -191,7 +191,7 @@
     "dotenv": "^18.0.10",
     "jsdom": "^31.3.0",
     "katex": "^0.19.1",
-    "markdown-it": "^15.1.1",
+    "markdown-it": "^15.2.0",
     "postcss": "^8.5.35",
     "rimraf": "^6.1.6",
     "tailwindcss": "^4.3.5",
